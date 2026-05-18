@@ -1,0 +1,45 @@
+﻿
+Imports System.Data
+Imports System.IO
+
+Partial Class Personnel_Default
+    Inherits System.Web.UI.Page
+
+    Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+
+
+    End Sub
+
+
+
+
+
+
+    Protected Sub btnUpload_Click(sender As Object, e As EventArgs) Handles btnUpload.Click
+        Dim uploadFileName As String = ""
+        Dim uploadFilePath As String = ""
+        If FU1.HasFile Then
+            Dim ext As String = Path.GetExtension(FU1.FileName).ToLower()
+            If ext = ".jpg" OrElse ext = ".jpeg" OrElse ext = ".gif" OrElse ext = ".png" Then
+                uploadFileName = Guid.NewGuid().ToString() & ext
+                uploadFilePath = Path.Combine(Server.MapPath("~/Personnel/userPhoto/"), uploadFileName)
+                Try
+                    FU1.SaveAs(uploadFilePath)
+                    imgUpload.ImageUrl = Convert.ToString("~/Personnel/userPhoto/") & uploadFileName
+                    panCrop.Visible = True
+                Catch ex As Exception
+                    lblMsg.Text = "Error! Please try again."
+                End Try
+            Else
+                lblMsg.Text = "Selected file type not allowed!"
+            End If
+        Else
+            lblMsg.Text = "Please select file first!"
+        End If
+    End Sub
+
+
+
+
+
+End Class

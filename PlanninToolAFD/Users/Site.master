@@ -1,0 +1,175 @@
+﻿<%@ Master Language="VB" CodeFile="Site.master.vb" Inherits="Users_Site" %>
+
+<!DOCTYPE html>
+
+
+<%-- User Module --%>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+     <title>EMB-FIS</title>
+     
+  <link rel="shortcut icon" type="image/x-icon" href="../favicon1.ico" /> 
+
+    <%-- Styles --%>
+     
+    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css"/>
+    <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css"/>
+    <link rel="stylesheet" href="../dist/css/BSTemp.min.css"/>
+    <link rel="stylesheet" href="../dist/css/skins/_all-skins.min.css"/>
+    <link href="../Styles/Pop.css" rel="stylesheet" />
+    <link href="../Styles/Pager.css" rel="stylesheet" />
+    <link href="../Styles/Progress.css" rel="stylesheet" />
+   <%-- / Styles --%>
+    <asp:ContentPlaceHolder id="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+    <form id="form1" runat="server">
+     <asp:ScriptManager ID="ScriptManager1" enablepagemethods="true" runat="server"></asp:ScriptManager>
+
+    <div class="wrapper">  
+        
+        <%-- Header --%>
+
+     <header class="main-header">
+ 
+        <a href="Obligations.aspx" class="logo">
+          <span class="logo-mini"><b>E</b>MB</span>
+          <span class="logo-lg"><b>EMB</b> Finance</span>
+        </a>
+ 
+        <nav class="navbar navbar-static-top" role="navigation">
+         
+          <a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button">
+            <span class="sr-only">Toggle navigation</span>
+          </a>
+         
+          <div class="navbar-custom-menu">
+            <ul class="nav navbar-nav">
+               
+              <li class="dropdown user user-menu">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+              <i class="fa fa-user" ></i>   Hello: &nbsp;&nbsp;
+                  <span class="hidden-xs"> <asp:Label ID="lblName" runat="server" Text="Label"></asp:Label> </span>
+                </a>
+                <ul class="dropdown-menu">
+                   
+                  <li class="user-header"  >
+                      <img src="../Images/logo.png" class="img-circle" />
+                      <p>
+                    <asp:Label ID="lblName2" ForeColor="White"  runat="server" Text="Label"></asp:Label> <br />
+                      <a href="#" style="color:white;">&nbsp;<small>  <asp:Label ID="lblID" runat="server" ForeColor="White" Text="Label"></asp:Label> 
+                         <asp:Label ID="lblOffice" CssClass="hidden" runat="server" ForeColor="White" Text="Label"></asp:Label>
+                                                             </small></a>
+                    
+                      </p>
+                
+                  </li>
+                   
+              
+                   <li class="user-footer">
+                     <div class="pull-left">
+                    <asp:LinkButton ID="EditProfile" CausesValidation="false"  CssClass="btn btn-flat btn-primary"   runat="server"><i class="fa fa-edit"></i> Manage</asp:LinkButton>
+                    </div>
+                    <div class="pull-right">
+                     <asp:LinkButton ID="Out" CausesValidation="false" CssClass="btn  btn-flat btn-primary "   runat="server"><i class="fa fa-sign-out"  ></i>Sign Out</asp:LinkButton>
+                    </div>
+                  </li>
+                
+                </ul>
+              </li>
+             
+
+            </ul>
+          </div>
+
+        </nav>
+      </header>
+         
+        <%-- /Header --%>
+
+         
+        <%-- Sidebar --%>
+
+     <aside class="main-sidebar">
+        <section class="sidebar">
+
+            <ul class="sidebar-menu">
+                <li class="header">MAIN NAVIGATION</li>
+                 <li class="treeview">
+                   <a href="Home.aspx"> <i class="fa fa-dashboard"></i><span> Home</span> </a>
+                 </li>
+                 <li>
+                   <a href="Obligations.aspx"><i class="fa fa-book"></i> <span> Obligations</span> </a>
+                 </li>
+                 <li>
+                   <a href="PurchaseRequest.aspx"><i class="fa fa-cart-plus"></i> <span> Purchase Request</span> </a>
+                 </li>
+                <li>
+                   <a href="MemorandumReciept.aspx"><i class="fa fa-briefcase"></i> <span> Memorandum Receipt (MR)</span> </a>
+                 </li>
+
+
+
+            </ul>
+        </section>
+
+
+
+    </aside>
+    
+        
+        
+        
+         <aside class="control-sidebar control-sidebar-dark">
+         <ul class="nav nav-tabs nav-justified control-sidebar-tabs">
+          <li><a href="#home-tab" data-toggle="tab"><i class="fa fa-gears"></i> Other Menus</a></li>
+
+         </ul>
+        
+        <div class="tab-content">
+          
+         <div class="tab-pane active" id="home-tab">
+           
+          </div>
+        </div>
+      </aside>
+
+        <%-- /Sidebar --%>
+
+
+        <%-- Modal --%>
+      <div class="content-wrapper">
+        <asp:ContentPlaceHolder id="ContentPlaceHolder1" runat="server">
+        
+        </asp:ContentPlaceHolder>
+    </div>
+
+          <footer class="main-footer">
+        <div class="pull-right hidden-xs">
+           <strong>Develped by PPPDD-SISMS</strong>
+        </div>
+        <b>EMB-PlanningTool</b> V 1.2
+      </footer>
+
+         </div> 
+    </form>
+
+    
+    <asp:Label ID="lblguid" CssClass="hidden" runat="server" Text="Label"></asp:Label>
+
+    <%-- Scripts --%>
+
+
+     <script src="../plugins/jQuery/jQuery-2.1.4.min.js"></script>
+    <script src="../bootstrap/js/bootstrap.min.js"></script>
+    <script src="../dist/js/app.min.js"></script>
+    <script src="../dist/js/pages/dashboard.js"></script>
+    <script src="../dist/js/demo.js"></script>
+       
+    <%-- / Scripts --%>
+
+</body>
+</html>

@@ -1,0 +1,778 @@
+﻿Imports System.Data
+Imports System.Drawing
+
+Partial Class Accounting_ViewDisbursement
+    Inherits System.Web.UI.Page
+
+    Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+
+        If Session("Name") IsNot Nothing Then
+            Name.Text = Session("Name").ToString()
+        Else
+            Response.Redirect("~/Accounts/LoginPage.aspx")
+        End If
+          
+        If Not Page.IsPostBack Then
+            Dim sl As New SeperateLogin
+            sl = SeperateLogin.UserProf(Session("Name").ToString)
+            If Not sl.Name Is Nothing Then
+                Me.Email.Text = sl.Email.ToString
+                Me.Unit.Text = sl.department.ToString
+                Me.Office.Text = sl.office.ToString
+                Me.Date.Text = sl.DateRegistered.ToString
+
+            End If
+            Dim lb As String = Office.Text.ToString.Trim()
+
+            If lb = "CO" Then
+                Me.Office.Text = "Central Office"
+            ElseIf lb = "R01" Then
+                Me.Office.Text = "Region1"
+            ElseIf lb = "R02" Then
+                Me.Office.Text = "Region2"
+            ElseIf lb = "R03" Then
+                Me.Office.Text = "Region3"
+            ElseIf lb = "R4A" Then
+                Me.Office.Text = "Region4"
+            ElseIf lb = "R4B" Then
+                Me.Office.Text = "Region4"
+            ElseIf lb = "R05" Then
+                Me.Office.Text = "Region5"
+            ElseIf lb = "R06" Then
+                Me.Office.Text = "Region6"
+            ElseIf lb = "R07" Then
+                Me.Office.Text = "Region7"
+            ElseIf lb = "R08" Then
+                Me.Office.Text = "Region8"
+            ElseIf lb = "R09" Then
+                Me.Office.Text = "Region9"
+            ElseIf lb = "R10" Then
+                Me.Office.Text = "Region10"
+            ElseIf lb = "R11" Then
+                Me.Office.Text = "Region11"
+            ElseIf lb = "R12" Then
+                Me.Office.Text = "Region12"
+            ElseIf lb = "R13" Then
+                Me.Office.Text = "Region13"
+            ElseIf lb = "R4A" Then
+                Me.Office.Text = "Region4A"
+            ElseIf lb = "R4B" Then
+                Me.Office.Text = "Region4B"
+            ElseIf lb = "NCR" Then
+                Me.Office.Text = "National Capital Region"
+            ElseIf lb = "CAR" Then
+                Me.Office.Text = "Cordillera Administrative Region"
+            ElseIf lb = "NIR" Then
+                Me.Office.Text = "Negros Island Region"
+            End If
+
+            MultiView1.ActiveViewIndex = 0
+
+            Dim offt As String = Me.Office.Text.ToString.Trim()
+            '  Less.Text = "0.00"
+
+        End If
+          
+       
+        If Not Page.IsPostBack Then
+            DisplayDisbursements()
+            GetobligationProfile()
+            ViewExpenses()
+            ViewPRs()
+            GetDeductionList()
+            ' getPayees()
+
+
+            Dim dt As New DataTable()
+            dt.Columns.AddRange(New DataColumn(1) {New DataColumn("TaxType"), New DataColumn("Amount")})
+            ViewState("GvDeductions") = dt
+            GVDedcution()
+
+
+            Dim dts As New DataTable()
+            dts.Columns.AddRange(New DataColumn(2) {New DataColumn("Payee"), New DataColumn("NetAmount"), New DataColumn("Deductions")})
+            ViewState("GvPayees") = dts
+            GVPayeess()
+            txtDeductAmount.Text = 0
+
+            If txtOpenObligationAmount.Text = "0.00" And Balance.Text = "0.00" Then
+                txtOpenObligationAmount.ForeColor = Color.Red
+                Balance.ForeColor = Color.Red
+            Else
+                txtOpenObligationAmount.ForeColor = Color.Green
+                Balance.ForeColor = Color.Green
+            End If
+
+        End If
+
+        Page.Header.Title = lblPayee.Text + " - Obligation"
+
+     
+
+    End Sub
+     
+
+    Sub GetobligationProfile()
+
+        Dim gop As New Obligation
+        gop = Obligation.getObligationProfile(Request.QueryString("guid").ToString)
+        If Not gop.GUIDed Is Nothing Then
+
+
+            lblExpenseClass.Text = gop.Type.ToString
+
+            If lblExpenseClass.Text = "MOOE" Then
+                lblExpenseClass.Text = "<span class='badge bg-blue'>Maintenance Other Operationg Expenses</span>"
+            ElseIf lblExpenseClass.Text = "CO" Then
+                lblExpenseClass.Text = "<span class='badge bg-red'>Capital Outlay</span>"
+            ElseIf lblExpenseClass.Text = "PS" Then
+                lblExpenseClass.Text = "<span class='badge bg-green'>Personnel Service</span>"
+            ElseIf lblExpenseClass.Text = "DC" Then
+                lblExpenseClass.Text = "s"
+            ElseIf lblExpenseClass.Text = "FE" Then
+                lblExpenseClass.Text = "d"
+            ElseIf lblExpenseClass.Text = "NCE" Then
+                lblExpenseClass.Text = "d"
+            End If
+
+            Me.lblObligationDate.Text = gop.ObligationDate.ToString.Replace("12:00:00 AM", "")
+            lblDates.Text = "Date Obligated: <b>" + gop.ObligationDate.ToString.Replace("12:00:00 AM", "") + "</b>"
+            Me.lblControlNumber.Text = gop.ObligationCN.ToString
+            Me.lblObligationCNN.Text = gop.ObligationCN.ToString
+            Me.lblTotalAmount.Text = String.Format("{0:N}", gop.Amount - 0)
+            txtOpenObligationAmount.Text = String.Format("{0:N}", gop.DisbursedAmount - 0)
+            Dim remaining As Decimal = gop.Amount
+
+            Me.lblObligationAmount1.Text = gop.Amount
+            '  Me.lblFundSource.Text = gop.FundSource.ToString
+            Me.lblForYear.Text = gop.AllocationYear.ToString
+            Me.lblResponsibilityCenter.Text = gop.RCenter.ToString
+            lblAddress.Text = gop.Address.ToString
+            Me.lblParticular.Text = gop.Particulars.ToString
+            Me.lblPayee.Text = gop.Payee.ToString
+            lblPayeeHeader.Text = gop.Payee.ToString
+            Me.lblDocumentType.Text = gop.DocumentType.ToString
+            Me.lbluser.Text = "Made by: " + gop.xCreatedBy.ToString
+            Me.lbldatecreated.Text = "Date: " + gop.xCreatedDate.ToString
+            Me.Balance.Text = gop.DisbursedAmount.ToString
+
+            '  Balance.Text = (remaining - lblObligationsAmount1.Text).ToString("#,##0.00")
+
+        End If
+
+    End Sub
+
+
+    Sub getPayees()
+
+        'Dim gp As New Obligation
+        'Dim ds As DataSet = gp.GetPayess(Request.QueryString("guid").ToString)
+        'ddlPayee.DataSource = ds.Tables(0)
+        'ddlPayee.DataTextField = "Payee"
+        'ddlPayee.DataBind()
+
+    End Sub
+
+    Protected Sub GVPayeess()
+        GvPayees.DataSource = DirectCast(ViewState("GvPayees"), DataTable)
+        GvPayees.DataBind()
+    End Sub
+     
+
+    Protected Sub GVDedcution()
+        GvDeductions.DataSource = DirectCast(ViewState("GvDeductions"), DataTable)
+        GvDeductions.DataBind()
+    End Sub
+
+    Protected Sub btnSaveTax_Click(sender As Object, e As EventArgs) Handles btnSaveTax.Click
+        Literal1.Text = String.Empty
+
+         
+
+        Dim dt As DataTable = DirectCast(ViewState("GvDeductions"), DataTable)
+
+        If ddlPercentage1.SelectedItem.Text = "0%" Then
+            dt.Rows.Add(ddlTaxType.SelectedItem.Text, TaxAmounts.Text)
+            TaxAmounts.Text = String.Empty
+        Else
+            Dim Deductions As Decimal = CType(txtNetAmount.Text, Decimal) * CType(ddlPercentage1.SelectedValue, Decimal)
+            dt.Rows.Add(ddlTaxType.SelectedItem.Text, Deductions)
+        End If
+         
+
+        'Dim Deductions As Decimal = CType(txtNetAmount.Text, Decimal) * CType(ddlPercentage1.SelectedValue, Decimal)
+        'Dim GetFinalDeductions = CType(txtNetAmount.Text, Decimal) - Deductions
+
+        '  TaxAmounts.Text = Deductions
+
+        If String.IsNullOrEmpty(TaxAmounts.Text) Then
+            ' TaxAmounts.Text = "0.00"
+        End If
+         
+        ViewState("GvDeductions") = dt
+        GVDedcution()
+         
+
+        mpextTaxes.Show()
+
+    End Sub
+
+
+
+
+    Protected Sub GvDeductions_RowDeleting(sender As Object, e As GridViewDeleteEventArgs)
+        Dim index As Integer = Convert.ToInt32(e.RowIndex)
+        Dim dt As DataTable = TryCast(ViewState("GvDeductions"), DataTable)
+        dt.Rows(index).Delete()
+        ViewState("GvDeductions") = dt
+        GVDedcution()
+
+        Literal1.Text = String.Empty
+
+        If Me.GvDeductions.Rows.Count = 0 Then
+            txtDeductAmount.Text = "0.00"
+
+        End If
+
+        mpextTaxes.Show()
+    End Sub
+
+    Public Sub ViewExpenses()
+
+        Dim ve As New Obligation
+        Dim ds As DataSet = ve.ViewExtra(Request.QueryString("guid").ToString)
+        GVObligations.DataSource = ds.Tables(0)
+        GVObligations.DataBind()
+
+    End Sub
+
+
+    Public Sub ViewPRs()
+
+        Dim ve As New Obligation
+        Dim ds As DataSet = ve.ViewMultiplePR(Request.QueryString("guid").ToString)
+        GVPR.DataSource = ds.Tables(0)
+        GVPR.DataBind()
+
+    End Sub
+
+
+    Protected Sub OnRowDataBound(sender As Object, e As GridViewRowEventArgs)
+        If e.Row.RowType = DataControlRowType.DataRow Then
+
+            If e.Row.Cells(0).Text.Trim = "CO" Then
+                e.Row.Cells(0).Text = "<span class='badge bg-red'>" + e.Row.Cells(0).Text.Trim + "</span>"
+            ElseIf e.Row.Cells(0).Text.Trim = "PS" Then
+                e.Row.Cells(0).Text = "<span class='badge bg-green'>" + e.Row.Cells(0).Text.Trim + "</span>"
+            ElseIf e.Row.Cells(0).Text.Trim = "MOOE" Then
+                e.Row.Cells(0).Text = "<span class='badge bg-blue'>" + e.Row.Cells(0).Text.Trim + "</span>"
+            End If
+        End If
+    End Sub
+
+
+    Sub GetDeductionList()
+
+        Dim vo As New Disbursement
+        Dim ds As DataSet = vo.DisplayDeductions
+        ddlTaxType.DataTextField = "Deductions"
+        ddlTaxType.DataValueField = "Deductions"
+        ddlTaxType.DataSource = ds.Tables(0)
+        ddlTaxType.DataBind()
+
+
+        ddlFilterDeductions.Items.Add(" ")
+        ddlFilterDeductions.DataTextField = "Deductions"
+        ddlFilterDeductions.DataValueField = "Deductions"
+        ddlFilterDeductions.DataSource = ds.Tables(0)
+        ddlFilterDeductions.DataBind()
+         
+        ddlDeductions2.DataTextField = "Deductions"
+        ddlDeductions2.DataValueField = "Deductions"
+        ddlDeductions2.DataSource = ds.Tables(0)
+        ddlDeductions2.DataBind()
+
+        Dim vo1 As New Disbursement
+        Dim ds1 As DataSet = vo1.DisplayDeductionPercentage
+        ddlPercentage1.Items.Add(" ")
+        ddlPercentage1.DataTextField = "Percantage"
+        ddlPercentage1.DataValueField = "DecimalForm"
+        ddlPercentage1.DataSource = ds1.Tables(0)
+        ddlPercentage1.DataBind()
+
+        ddlPercentage1.Items.Add(" ")
+        ddlPercentage2.DataTextField = "Percantage"
+        ddlPercentage2.DataValueField = "DecimalForm"
+        ddlPercentage2.DataSource = ds1.Tables(0)
+        ddlPercentage2.DataBind()
+
+
+    End Sub
+
+
+    Public Sub DisplayDisbursements()
+        Dim vo As New Disbursement
+        Dim ds As DataSet = vo.ViewDisburse(Request.QueryString("guid").ToString, Office.Text.ToString.Trim())
+        GridView2.DataSource = ds.Tables(0)
+        GridView2.DataBind()
+    End Sub
+
+
+    Protected Sub GridView2_RowCommand(sender As Object, e As GridViewCommandEventArgs)
+
+
+        If e.CommandName = "Remove" Then
+            Try
+
+                Dim lg As New Disbursement
+                lg.deleterdis(e.CommandArgument)
+
+                Dim sb As New StringBuilder
+                sb.Append(" <div class='alert alert-success alert-dismissable'>")
+                sb.Append(" <button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>")
+                sb.Append(" <i class='icon fa fa-check'></i> Successfully Deleted the Disbursement for this Obligation")
+                sb.Append("</div>")
+
+                Dim row As GridViewRow = CType(CType(e.CommandSource, Control).NamingContainer, GridViewRow)
+
+                Obligation.ObligationDeductTax(Request.QueryString("guid").ToString, +CType(row.Cells(3).Text, Decimal))
+
+                GetobligationProfile()
+                Literal1.Text = sb.ToString
+                Me.DisplayDisbursements()
+
+            Catch ex As Exception
+                Dim sb As New StringBuilder
+                sb.Append(" <div class='alert alert-danger alert-dismissable'>")
+                sb.Append(" <button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>")
+                sb.Append(" <i class='icon fa fa-close'></i> This Disbursement has been released")
+                sb.Append("</div>")
+
+                Literal1.Text = sb.ToString
+            End Try
+
+        End If
+
+    End Sub
+
+
+
+    Protected Sub btnSave_Click(sender As Object, e As EventArgs) Handles btnSave.Click
+
+        ''If Disbursement.DisbursementAmountTotal(Request.QueryString("guid").ToString) > lblObligationsAmount1.Text Then
+
+        Dim sb1 As New StringBuilder
+        sb1.Append(" <div class='alert alert-danger alert-dismissable'>")
+        sb1.Append(" <button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>")
+        sb1.Append(" <i class='icon fa fa-close'></i> Amount Exceeded for disbursement.")
+        sb1.Append("</div>")
+
+        Literal1.Text = sb1.ToString
+
+        ''Else
+
+        Dim newGuids As String = Guid.NewGuid.ToString
+
+        Dim vb As New Disbursement
+        vb.Guid = newGuids.ToString
+        vb.ObligationGuid = Request.QueryString("guid").ToString
+        vb.Payee = lblPayeeHeader.Text
+        vb.DisburseDate = Me.DateSS.Text
+        vb.DisburseCN = Me.Control.Text
+        'vb.DisAmount = Me.Amount.Text
+        'If String.IsNullOrEmpty(Me.Less.Text) Then
+        '    Me.Less.Text = "0.00"
+        'Else
+        '    vb.DisLessAmount = Me.Less.Text
+        'End If
+
+        vb.Remarks = txtRemarks.Text
+        vb.Office = Me.Office.Text
+        vb.CreatedBy = Me.Name.Text
+
+        vb.InsertDisburse(vb)
+
+        DisplayDisbursements()
+
+        Dim sb As New StringBuilder
+        sb.Append(" <div class='alert alert-success alert-dismissable'>")
+        sb.Append(" <button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>")
+        sb.Append(" <i class='icon fa fa-check'></i> Successfully Added a new Disbursement for this Obligation")
+        sb.Append("</div>")
+
+        Literal1.Text = sb.ToString
+
+        Me.Control.Text = String.Empty
+        txtRemarks.Text = String.Empty
+        'Me.Amount.Text = String.Empty
+        'Me.Less.Text = String.Empty
+
+
+        GetobligationProfile()
+        ''Dim sb As New StringBuilder
+        ''sb.Append(" <div class='alert alert-danger alert-dismissable'>")
+        ''sb.Append(" <button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>")
+        ''sb.Append(" <h4> <i class='icon fa fa-check'></i> Alert!</h4>")
+        ''sb.Append(" " + ex.Message.ToString + "")
+        ''sb.Append("</div>")
+
+        ''Literal1.Text = sb.ToString
+
+
+        ' End If
+
+        Me.DateSS.Text = String.Empty
+        Me.Control.Text = String.Empty
+        '   Me.Amount.Text = String.Empty
+
+    End Sub
+
+
+    Dim disburseTotal As Decimal = 0
+
+    Protected Sub GridView2_RowDataBound(sender As Object, e As GridViewRowEventArgs)
+
+        If e.Row.RowType = DataControlRowType.DataRow Then
+
+            ' Tax Percentage
+
+            'If CType(e.Row.Cells(4).Text, Decimal) <> 0 Then
+            '    e.Row.Cells(4).Text = ((CType(e.Row.Cells(3).Text, Decimal) / CType(e.Row.Cells(4).Text, Decimal) / 100)).ToString("##.# %")
+
+            'End If
+
+
+            ' Total
+
+            disburseTotal += Decimal.Parse(e.Row.Cells(3).Text)
+            String.Format("0:C", Me.lblObligationAmount1.Text)
+            Me.lblObligationAmount1.Text = Convert.ToDecimal(disburseTotal.ToString("#,##0.00"))
+
+        Else
+
+        End If
+
+        If String.IsNullOrEmpty(lblObligationAmount1.Text) Then
+            lblObligationAmount1.Text = 0
+        End If
+
+
+    End Sub
+
+
+    Protected Sub GvDeductions_RowDataBound(sender As Object, e As GridViewRowEventArgs)
+
+        If e.Row.RowType = DataControlRowType.DataRow Then
+            disburseTotal += Decimal.Parse(e.Row.Cells(1).Text)
+            String.Format("0:C", Me.txtDeductAmount.Text)
+            Me.txtDeductAmount.Text = Convert.ToDecimal(disburseTotal.ToString("#,##0.00"))
+        Else
+        End If
+
+    End Sub
+
+    Sub ViewDeductions()
+
+        Dim vd As New Disbursement
+        Dim ds As DataSet = vd.GetDisbursementDeductions(GvPayees.SelectedValue.ToString)
+        GvTaxes.DataSource = ds.Tables(0)
+        GvTaxes.DataBind()
+
+    End Sub
+
+    Protected Sub GridView2_SelectedIndexChanged(sender As Object, e As EventArgs) Handles GridView2.SelectedIndexChanged
+        Literal1.Text = String.Empty
+        lbldisburseguid.Text = GridView2.SelectedValue.ToString
+        lblRemarksView.Text = GridView2.SelectedRow.Cells(6).Text
+        lblVoucherNo.Text = GridView2.SelectedRow.Cells(2).Text
+        DisplayPayees()
+        FilterDeductions()
+        MultiView1.ActiveViewIndex = 1
+
+    End Sub
+
+
+
+    Protected Sub btnAddpayee_Click(sender As Object, e As EventArgs) Handles btnAddpayee.Click
+
+        Try
+              
+            If CType(txtDeductAmount.Text, Integer) > CType(txtNetAmount.Text, Integer) Then
+
+                Dim sb As New StringBuilder
+                sb.Append(" <div class='alert alert-danger alert-dismissable'>")
+                sb.Append(" <button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>")
+                sb.Append(" <i class='icon fa fa-close'></i> Deduct amount is higher than the Gross Amount Field.")
+                sb.Append("</div>")
+                Literal1.Text = sb.ToString
+
+            Else
+
+
+                Dim newGuids As String = Guid.NewGuid.ToString
+
+                If String.IsNullOrEmpty(txtNetAmount.Text) Then
+                    txtNetAmount.Text = 0
+                End If
+                If String.IsNullOrEmpty(txtDeductAmount.Text) Then
+                    txtDeductAmount.Text = 0
+                End If
+
+                Obligation.InsertMultiplePayees(newGuids.ToString, lbldisburseguid.Text, txtPayee.Text, txtNetAmount.Text, txtDeductAmount.Text)
+
+                Dim uod As New Disbursement
+                uod.Guid = lbldisburseguid.Text.ToString
+                uod.DisAmount = +CType(txtNetAmount.Text, Decimal)
+                uod.DisLessAmount = +CType(txtDeductAmount.Text, Decimal)
+                uod.ReduceDisburseTotalAmounts(uod)
+
+                For Each row As GridViewRow In GvDeductions.Rows
+                    Obligation.InsertMultipleDeductions(newGuids.ToString, row.Cells(0).Text, row.Cells(1).Text)
+                Next
+
+                Obligation.ObligationDeductTax(Request.QueryString("guid").ToString, -CType(txtNetAmount.Text, Decimal))
+                GetobligationProfile()
+                DisplayPayees()
+                DisplayDisbursements()
+
+                txtPayee.Text = String.Empty
+                txtNetAmount.Text = String.Empty
+                '  txtDeductAmount.Text = String.Empty
+                TabName.Value = "First"
+
+
+                txtDeductAmount.Text = 0
+
+
+
+            End If
+
+
+
+        Catch ex As Exception
+
+        End Try
+    End Sub
+
+
+    Sub DisplayPayees()
+
+        Dim dp As New Disbursement
+        Dim ds As DataSet = dp.ViewDisbursementPayess(lbldisburseguid.Text)
+        GvPayees.DataSource = ds.Tables(0)
+        GvPayees.DataBind()
+
+    End Sub
+
+
+    Protected Sub GvPayees_RowCommand(sender As Object, e As GridViewCommandEventArgs)
+
+        If e.CommandName = "Blight" Then
+
+            Disbursement.DeletePayee(e.CommandArgument)
+
+            Dim row As GridViewRow = CType(CType(e.CommandSource, Control).NamingContainer, GridViewRow)
+
+            Dim db As New Disbursement
+            db.Guid = lbldisburseguid.Text
+            db.DisAmount = -CType(row.Cells(2).Text, Decimal)
+            db.DisLessAmount = -CType(row.Cells(3).Text, Decimal)
+            db.ReduceDisburseTotalAmounts(db)
+
+            Obligation.ObligationDeductTax(Request.QueryString("guid").ToString, +CType(row.Cells(2).Text, Decimal))
+            GetobligationProfile()
+            DisplayDisbursements()
+            DisplayPayees()
+            If txtOpenObligationAmount.Text = "0.00" And Balance.Text = "0.00" Then
+                txtOpenObligationAmount.ForeColor = Color.Red
+                Balance.ForeColor = Color.Red
+            Else
+                txtOpenObligationAmount.ForeColor = Color.Green
+                Balance.ForeColor = Color.Green
+            End If
+        End If
+
+    End Sub
+
+
+    Protected Sub GvPayees_SelectedIndexChanged(sender As Object, e As EventArgs) Handles GvPayees.SelectedIndexChanged
+
+        lblpayeeguid.Text = GvPayees.SelectedValue.ToString
+        txtPayee2.Text = GvPayees.SelectedRow.Cells(1).Text
+        txtNetAmount2.Text = GvPayees.SelectedRow.Cells(2).Text
+        lblpayeeNetAmount.Text = GvPayees.SelectedRow.Cells(2).Text
+        txtDeductions2.Text = GvPayees.SelectedRow.Cells(3).Text
+
+        ViewDeductions()
+
+        mpextViewTaxes.Show()
+
+    End Sub
+
+    Protected Sub GvTaxes_RowDataBound(sender As Object, e As GridViewRowEventArgs)
+        If e.Row.RowType = DataControlRowType.DataRow Then
+            disburseTotal += Decimal.Parse(e.Row.Cells(1).Text) 
+            Me.lblDeduct.Text = Convert.ToDecimal(disburseTotal.ToString("#,##0.00"))
+        Else
+        End If
+    End Sub
+
+
+
+    Protected Sub btnEdit_Click(sender As Object, e As EventArgs) Handles btnEdit.Click
+
+        Obligation.ObligationDeductTax(Request.QueryString("guid").ToString, +CType(lblpayeeNetAmount.Text, Decimal))
+        Disbursement.EditGrossAmountAdd(lbldisburseguid.Text, -CType(lblpayeeNetAmount.Text, Decimal))
+
+        GetobligationProfile()
+
+        Obligation.ObligationDeductTax(Request.QueryString("guid").ToString, -CType(txtNetAmount2.Text, Decimal))
+        Disbursement.EditGrossAmountAdd(lbldisburseguid.Text, +CType(txtNetAmount2.Text, Decimal))
+        Obligation.EditPayees(lblpayeeguid.Text.ToString, txtPayee2.Text, CType(txtNetAmount2.Text, Decimal))
+
+        GetobligationProfile()
+
+        ViewDeductions()
+        DisplayDisbursements()
+        DisplayPayees()
+
+        mpextViewTaxes.Show()
+
+    End Sub
+
+    Protected Sub GvTaxes_RowCommand(sender As Object, e As GridViewCommandEventArgs)
+         
+        If e.CommandName = "Remove" Then
+
+            Obligation.DeleteDeductions(e.CommandArgument)
+            Dim row As GridViewRow = CType(CType(e.CommandSource, Control).NamingContainer, GridViewRow)
+
+            txtDeductions2.Text = -CType(row.Cells(1).Text, Decimal)
+            Disbursement.VoucherTax(lbldisburseguid.Text, -CType(row.Cells(1).Text, Decimal))
+            Disbursement.PayeeTax(lblpayeeguid.Text, -CType(row.Cells(1).Text, Decimal))
+
+            If Me.GvTaxes.Rows.Count = 0 Then
+                txtDeductions2.Text = "0.00"
+            End If
+
+            ViewDeductions()
+            DisplayDisbursements()
+            DisplayPayees()
+
+            mpextViewTaxes.Show()
+
+        End If
+
+    End Sub
+
+
+    Protected Sub btnAddTax_Click(sender As Object, e As EventArgs) Handles btnAddTax.Click
+         
+
+        If CType(txtAmount2.Text, Integer) > CType(txtNetAmount2.Text, Integer) Then
+
+            Dim sb As New StringBuilder
+            sb.Append(" <div class='alert alert-danger alert-dismissable'>")
+            sb.Append(" <button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>")
+            sb.Append(" <i class='icon fa fa-close'></i> Deduct amount is higher than the Gross Amount Field.")
+            sb.Append("</div>")
+            Literal1.Text = sb.ToString
+        Else
+
+            If ddlPercentage2.SelectedItem.Text = "0%" Then
+                Obligation.InsertMultipleDeductions(lblpayeeguid.Text, ddlDeductions2.SelectedItem.Text, CType(txtAmount2.Text, Decimal))
+                txtDeductions2.Text += txtAmount2.Text
+
+                Disbursement.VoucherTax(lbldisburseguid.Text, +CType(txtAmount2.Text, Decimal))
+                Disbursement.PayeeTax(lblpayeeguid.Text, +CType(txtAmount2.Text, Decimal))
+            Else
+
+                Dim GetDeduction As Decimal = CType(ddlPercentage2.SelectedValue, Decimal) * CType(txtNetAmount2.Text, Decimal)
+
+                Obligation.InsertMultipleDeductions(lblpayeeguid.Text, ddlDeductions2.SelectedItem.Text, GetDeduction)
+                '   txtDeductions2.Text += GetDeduction
+
+                Disbursement.VoucherTax(lbldisburseguid.Text, +GetDeduction)
+                Disbursement.PayeeTax(lblpayeeguid.Text, +GetDeduction)
+
+            End If
+
+
+
+        End If
+
+
+
+        ViewDeductions()
+        DisplayDisbursements()
+        DisplayPayees()
+        txtAmount2.Text = String.Empty
+        mpextViewTaxes.Show()
+
+    End Sub
+
+
+    Sub FilterDeductions()
+
+        Dim fd As New Disbursement
+        Dim ds As DataSet = fd.FilterDeductions(lbldisburseguid.Text, ddlFilterDeductions.SelectedItem.Text.Trim)
+        GvFilterDeductions.DataSource = ds.Tables(0)
+        GvFilterDeductions.DataBind()
+     
+    End Sub
+
+
+    Protected Sub ddlFilterDeductions_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlFilterDeductions.SelectedIndexChanged
+        FilterDeductions()
+        TabName.Value = "Second"
+
+    End Sub
+
+    Dim cc As Decimal = 0
+
+
+    Protected Sub GvFilterDeductions_RowDataBound(sender As Object, e As GridViewRowEventArgs)
+
+        If e.Row.RowType = DataControlRowType.DataRow Then
+
+            cc += Decimal.Parse(e.Row.Cells(3).Text)
+            lblTotalDeduction.Text = "<b>" + cc.ToString("#,##0.00") + "</b>"
+
+        End If
+
+    End Sub
+
+
+    Dim TotalNet As Decimal = 0
+    Dim DeductionGross As Decimal = 0
+    Dim TotaGross As Decimal = 0
+
+
+    Protected Sub GvPayees_RowDataBound(sender As Object, e As GridViewRowEventArgs)
+
+        If e.Row.RowType = DataControlRowType.DataRow Then
+
+            TotalNet += CType(e.Row.Cells(2).Text, Decimal)
+            DeductionGross += CType(e.Row.Cells(3).Text, Decimal)
+            TotaGross += CType(e.Row.Cells(4).Text, Decimal)
+
+        End If
+
+        If e.Row.RowType = DataControlRowType.Footer Then
+
+             
+        End If
+         
+
+    End Sub
+
+     
+    Protected Sub btnGoback_Click(sender As Object, e As EventArgs) Handles btnGoback.Click
+        MultiView1.ActiveViewIndex = 0
+    End Sub
+
+
+
+
+End Class
+

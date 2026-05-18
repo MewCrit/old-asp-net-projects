@@ -1,0 +1,122 @@
+﻿
+Imports System.Data
+Imports System.Data.SqlClient
+Imports System.Web.Configuration
+Imports System.Web.Services
+
+Partial Class Dotx_Default
+    Inherits System.Web.UI.Page
+
+    Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+
+    End Sub
+
+
+
+
+
+    <WebMethod>
+    Public Shared Function GetData() As IEnumerable(Of Documents)
+
+        Dim conString = WebConfigurationManager.ConnectionStrings("DotxString").ConnectionString
+        Dim con As New SqlConnection(conString.ToString)
+        Dim cmd As New SqlCommand
+
+        cmd.Connection = con
+        con.Open()
+        cmd.CommandText = "SELECT Routings.Guid, RouteDocument.TrackNumber, RouteDocument.Subject, RouteDocument.DocumentDate, FromOffice, Routings.Office, Routings.Remarks, Routings.RoutedDate, Routings.RoutedBy FROM RouteDocument INNER JOIN Routings ON RouteDocument.Guid=Routings.RouteGuid WHERE Routings.Office=@Office AND AcknowledgeBy IS NULL"
+        cmd.Parameters.AddWithValue("@Office", "PPPDD")
+        cmd.Notification = Nothing
+        SqlDependency.Start(WebConfigurationManager.ConnectionStrings("DotxString").ConnectionString)
+        Dim depedency As New SqlDependency(cmd)
+        AddHandler depedency.OnChange, AddressOf dpd_Onchange
+
+        If (con.State = ConnectionState.Closed) Then
+            con.Open()
+            Using reader = cmd.ExecuteReader()
+                Return reader.Cast(Of IDataRecord)().[Select](Function(x) New Documents() With {
+                       DotxNumber =
+                    }).ToList()
+            End Using
+
+        End If
+
+        con.Close()
+
+    End Function
+
+
+    Private Shared Sub dpd_Onchange(sender As Object, e As SqlNotificationEventArgs)
+        MyHub.AcknowledgeMent()
+    End Sub
+
+
+
+
+End Class
+
+
+
+Public Class Documents
+
+    Private _DotxNumber As String
+    Public Property DotxNumber() As String
+        Get
+            Return _DotxNumber
+        End Get
+        Set(ByVal value As String)
+            _DotxNumber = value
+        End Set
+    End Property
+
+    Private _Subject As String
+    Public Property Subject() As String
+        Get
+            Return _Subject
+        End Get
+        Set(ByVal value As String)
+            _Subject = value
+        End Set
+    End Property
+
+    Private _DocumentDate As String
+    Public Property DocumentDate() As String
+        Get
+            Return _DocumentDate
+        End Get
+        Set(ByVal value As String)
+            _DocumentDate = value
+        End Set
+    End Property
+
+    Private _FromOffice As String
+    Public Property FromOffice() As String
+        Get
+            Return _FromOffice
+        End Get
+        Set(ByVal value As String)
+            _FromOffice = value
+        End Set
+    End Property
+
+    Private _RoutedDate As String
+    Public Property RoutedDate() As String
+        Get
+            Return _RoutedDate
+        End Get
+        Set(ByVal value As String)
+            _RoutedDate = value
+        End Set
+    End Property
+
+    Private _RoutedBy As String
+    Public Property RoutedBy() As String
+        Get
+            Return _RoutedBy
+        End Get
+        Set(ByVal value As String)
+            _RoutedBy = value
+        End Set
+    End Property
+
+End Class

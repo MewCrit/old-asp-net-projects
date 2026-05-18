@@ -1,0 +1,61 @@
+﻿<%@ Page Language="VB" AutoEventWireup="false" CodeFile="Default.aspx.vb" Inherits="Dotx_Default" %>
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title></title>
+
+    
+    <script src="../Scripts/jquery.signalR-2.2.2.min.js"></script>
+    <script src="/signalr/hubs"></script>
+
+    <script type="text/javascript">
+
+        $(function () { 
+            var skippy = $.connection.myHub;
+            skippy.client.displayStatus = function () {
+                GetData(); 
+            }; 
+            $.connection.hub.start();
+            GetData();
+        });
+
+        function GetData() {
+
+            var $table = $('#tbl');
+            $.ajax({
+                url: 'Acknowledgement.aspx/GetData',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                type: "POST",
+                success: function (data) {
+                    debugger;
+                    if (data.d.lenght > 0) {
+                        var newdata = data.d
+                        $table.empty();
+                        $table.append(' <tr> <th>Track Number</th>  <th>Office</th> <th>Subject</th> <th>RoutedDate</th> <th>RoutedBy</th> </tr> ')
+                        var rows = [];
+                        for (var i = 0; i <= newdata.lenght; i++) {
+                            rows.push(' <tr> <td> ' + newdata[i].TrackNumber + ' </td> <td> ' + newdata[i].Office + ' </td> <td> ' + newdata[i].Subject + ' </td> <td> ' + newdata[i].RoutedDate + ' </td> <td> ' + newdata[i].RoutedBy + ' </td> </tr> ')
+                        }
+                        $table.append(rows.join('')); 
+                    }
+                } 
+            }); 
+        }
+        
+
+    </script>
+
+
+
+</head>
+<body>
+    <form id="form1" runat="server">
+    <div>
+    
+    </div>
+    </form>
+</body>
+</html>

@@ -1,0 +1,89 @@
+﻿<%@ Page Title="" Language="VB" MasterPageFile="~/Portal/Site.master" AutoEventWireup="false" CodeFile="Home.aspx.vb" Inherits="Portal_Home" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+
+       <div class="box box-default"  style="height:100%">
+              <div class="box-header with-border">
+                <h3 class="box-title">Search Document</h3>
+              </div>
+              <div class="box-body">
+
+
+
+
+                            <asp:MultiView ID="MultiView1" runat="server">
+
+
+                              <%--  Home --%> 
+
+                                <asp:View ID="View1" runat="server">
+                                   <%-- <div class="pull-right ">
+                                        <asp:LinkButton ID="btnApps" CssClass="btn btn-primary btn-flat" runat="server">Applications</asp:LinkButton>
+                                    </div>--%>
+                                    <div class="page-header">
+                                        <h4>Welcome</h4> 
+
+                                    </div>
+                                    <p>ed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
+                                    <br />
+                                    <div class="page-header">
+                                        <h4>Applications</h4> 
+                                    </div>
+                                        <table> 
+                                        <tr>
+                                              <td>  <asp:ImageButton ID="btnNewPDS" Width="180" Height="160" data-toggle="tooltip" title="Personnel Data Sheet" ImageUrl="~/img/NewPDS.png" runat="server" /></td>
+                                              <td>  <asp:ImageButton ID="btnDTR" Visible="false"  Width="180" Height="160" data-toggle="tooltip" title="Payroll / DTR" ImageUrl="~/img/Payroll.png" runat="server" /></td>
+                                            <td>  <asp:ImageButton ID="btnCredit"  Visible="false"  Width="180" Height="160" data-toggle="tooltip" title="Check my Credits" ImageUrl="~/img/Credits.png" runat="server" /></td>
+                                        <td>  <asp:ImageButton ID="btnEvent"  Visible="false"  Width="180" Height="160" data-toggle="tooltip" title="Event Manager" ImageUrl="~/img/Event.png" runat="server" /></td>
+
+                                        </tr>
+                                            <tr>
+                                             <td>  <asp:ImageButton ID="btnDotx"  Visible="false"  Width="180" Height="160" data-toggle="tooltip" title="Document Tracking" ImageUrl="~/img/Dotx.png" runat="server" /></td>
+                                              <td>  <asp:ImageButton ID="btnMR"  Visible="false"  Width="180" Height="160" data-toggle="tooltip" title="Check my MR" ImageUrl="~/img/MR.png" runat="server" /></td>
+                                        
+                                            </tr>
+                                            <tr>
+                                                 
+                                            </tr>
+                                       
+                                    </table>
+                                     
+
+                                </asp:View>
+
+                              <%-- / Home --%> 
+
+
+                                <%--  Applications --%> 
+
+                                <asp:View ID="View2" runat="server">
+                                    <div class="pull-right ">
+                                        <asp:LinkButton ID="btnBack" CssClass="btn btn-primary btn-flat" runat="server"><i class="fa fa-angle-double-left"></i> Go Back</asp:LinkButton>
+                                    </div>
+                                
+
+
+                                </asp:View>
+
+                                
+                                <%--  / Applications --%> 
+
+                            </asp:MultiView>
+
+
+
+                        </div>
+                    </div>
+            
+
+    <asp:HiddenField ID="AccessLevel" runat="server" />
+      <asp:HiddenField ID="UserId" runat="server" />
+    <asp:HiddenField ID="Username" runat="server" />
+
+
+
+
+</asp:Content>
+

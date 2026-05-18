@@ -1,0 +1,415 @@
+﻿Imports System.Data
+Imports System.IO
+
+
+Partial Class Personnel_Dashboard
+    Inherits System.Web.UI.Page
+
+
+
+    '<!------------- OnLoad Page ---------------------> 
+    Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+
+        MultiView1.ActiveViewIndex = 0
+
+        If Not Page.IsPostBack Then
+
+            ApplicationAccess()
+            ViewRegionalOffice()
+
+            CountAppointies()
+            ReadTables()
+        End If
+
+
+    End Sub
+
+
+    '<!------------- User Variables ---------------------> 
+    Dim RegionalOffice As String = UserProfile.GetRegionalOffice(Membership.GetUser().ProviderUserKey.ToString).ToString
+
+
+    '<!------------- Application Access ---------------------> 
+    Sub ApplicationAccess()
+
+        AccessLevel.Value = UserProfile.GetAccessLevel(HttpContext.Current.User.Identity.Name.ToString.ToLower())
+
+        If AccessLevel.Value = 1 Then
+        ElseIf AccessLevel.Value = 0 Then
+            Response.Redirect("NotFound.aspx")
+        End If
+
+    End Sub
+
+    '<!------------- Bind Regional Office ---------------------> 
+    Sub ViewRegionalOffice()
+
+        Dim ro As New Personnel
+        Dim ds As DataSet = ro.BindRegionalOffice()
+        ddlRegionalOffice.DataTextField = "Description"
+        ddlRegionalOffice.DataValueField = "Regional"
+        ddlRegionalOffice.DataSource = ds
+        ddlRegionalOffice.DataBind()
+
+        ddlRegionalOffice.SelectedValue = RegionalOffice
+
+        If RegionalOffice = "CO" Then
+            ddlRegionalOffice.Visible = True
+        Else
+            ddlRegionalOffice.Visible = False
+        End If
+
+    End Sub
+
+    '<!------------- Regional Office Filtering ---------------------> 
+    Protected Sub ddlRegionalOffice_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlRegionalOffice.SelectedIndexChanged
+        RegionalBinds()
+    End Sub
+
+
+    '<!------------- Bind Data ---------------------> 
+    Sub RegionalBinds()
+        ChartsGender()
+        DonutAppointment()
+        YearlyRecruitment()
+        ChartBloodTypes()
+        CompareReligion()
+        CompareCivilStatus()
+        ReadTables()
+        CountAppointies()
+    End Sub
+
+
+    '<!------------- Manpower View ---------------------> 
+    Protected Sub btnTable_Click(sender As Object, e As EventArgs) Handles btnTable.Click
+        MultiView1.ActiveViewIndex = 0
+    End Sub
+
+    '<!------------- Info Graphics ---------------------> 
+    Protected Sub btnDashboard_Click(sender As Object, e As EventArgs) Handles btnDashboard.Click
+        MultiView1.ActiveViewIndex = 1
+        ChartsGender()
+        DonutAppointment()
+        YearlyRecruitment()
+        ChartBloodTypes()
+        CompareReligion()
+        CompareCivilStatus()
+    End Sub
+    Protected Sub btnSearchings_Click(sender As Object, e As EventArgs) Handles btnSearchings.Click
+        MultiView1.ActiveViewIndex = 2
+    End Sub
+
+
+    '<!------------- Count Appointments Card Box ---------------------> 
+    Sub CountAppointies()
+
+        lblCountRegular.Text = Dashboard.CountAppointy(lblRegular.Text, ddlRegionalOffice.SelectedValue.ToString)
+        lblCountContract.Text = Dashboard.CountAppointy(lblContractual.Text, ddlRegionalOffice.SelectedValue.ToString)
+        lblCountCasual.Text = Dashboard.CountAppointy(lblCasual.Text, ddlRegionalOffice.SelectedValue.ToString)
+        ' lblCountConsultant.Text = Dashboard.CountAppointy(lblConsultant.Text)
+        lblCountConsultant.Text = Dashboard.CountAppointy(lblConsultant.Text, ddlRegionalOffice.SelectedValue.ToString)
+
+
+    End Sub
+
+    '<!------------- Read Man Power ---------------------> 
+    Sub ReadTables()
+
+        Dim rt As New Dashboard
+        Dim ds As DataSet = rt.MainTable(ddlRegionalOffice.SelectedValue)
+        Me.GridView1.DataSource = ds
+        Me.GridView1.DataBind()
+
+    End Sub
+
+    '<!------------- Color Code Users --------------------->  
+    Protected Sub GridView1_RowDataBound(sender As Object, e As GridViewRowEventArgs)
+
+        If e.Row.RowType = DataControlRowType.DataRow Then
+
+            If String.IsNullOrEmpty(e.Row.Cells(8).Text) Or e.Row.Cells(8).Text = "&nbsp;" Then
+                e.Row.Cells(8).Text = "0"
+
+            End If
+
+        End If
+
+    End Sub
+
+
+
+
+
+
+
+
+
+
+
+
+    '<!------------- Pie Chart for Gender ---------------------> 
+    Sub ChartsGender()
+
+        Dim dt As DataTable = Dashboard.CompareGender(ddlRegionalOffice.SelectedValue)
+        Dim sb As New StringBuilder
+
+        Try
+
+            sb.Append("<script type='text/javascript'>  google.load('visualization', '1', {packages: ['corechart']});</script>  " &
+                      "  <script type='text/javascript'>    " &
+                      "  function drawChart() {   var data = google.visualization.arrayToDataTable([    " &
+                      "  ['Male', 'Female'],")
+            For Each rows As DataRow In dt.Rows
+                sb.Append(" ['Male',   " + rows("Male").ToString() + "  ],")
+                sb.Append(" ['Female', " + rows("Female").ToString() + "] ")
+            Next
+            sb.Append(" ]);")
+            sb.Append(" var options = {   width: 450,  height: 300, title: ' ', colors:['#3498db', '#9b59b6']  };   ")
+            sb.Append(" var chart = new google.visualization.PieChart(document.getElementById('PieChart')); " &
+                      "  chart.draw(data, options); }    " &
+                      "  google.setOnLoadCallback(drawChart); " &
+                      "   </script>")
+
+            PlaceHolder1.Controls.Add(New Literal() With {.Text = sb.ToString()})
+
+        Catch ex As Exception
+
+        Finally
+            sb.Clear()
+        End Try
+
+
+
+    End Sub
+
+    '<!------------- Donut Chart for Appointment ---------------------> 
+    Sub DonutAppointment()
+
+
+        Dim dt As DataTable = Dashboard.CompareAppointment(ddlRegionalOffice.SelectedValue)
+        Dim sb As New StringBuilder
+
+        Try
+
+            sb.Append("<script type='text/javascript'>  google.load('visualization', '1', {packages: ['corechart']});</script>  " &
+                      "  <script type='text/javascript'>    " &
+                      "  function drawChart() {   var data = google.visualization.arrayToDataTable([    " &
+                      "  ['Regular', 'Contractual' ],")
+            For Each rows As DataRow In dt.Rows
+                sb.Append(" ['Regular',   " + rows("RegCount").ToString() + "  ],")
+                sb.Append(" ['Contractual', " + rows("ConCount").ToString() + "], ")
+                sb.Append(" ['Consultant', " + rows("CosCount").ToString() + "], ")
+            Next
+            sb.Append(" ]);")
+            sb.Append(" var options = {  pieHole: 0.4,  width: 450,  height: 300, title: ' ', colors:['#f1c40f', '#e67e22', '#d35400']  };   ")
+            sb.Append(" var chart = new google.visualization.PieChart(document.getElementById('DonutChart')); " &
+                      "  chart.draw(data, options); }    " &
+                      "  google.setOnLoadCallback(drawChart); " &
+                      "   </script>")
+
+            PlaceHolder2.Controls.Add(New Literal() With {.Text = sb.ToString()})
+
+        Catch ex As Exception
+
+        Finally
+            sb.Clear()
+        End Try
+
+    End Sub
+
+    '<!------------- Pie Chart Bloodtypes ---------------------> 
+    Sub ChartBloodTypes()
+
+        Dim dt As DataTable = Dashboard.BloodTypesCounter(ddlRegionalOffice.SelectedValue)
+        Dim sb As New StringBuilder
+
+        Try
+
+            sb.Append("<script type='text/javascript'> google.load('visualization', '1', {packages: ['corechart']}); </script>   " &
+                      "  <script type='text/javascript'> " &
+                      " function drawChart() { var data = google.visualization.arrayToDataTable([ " &
+                      "  ['BloodType', 'BloodCount'],")
+            For Each rows As DataRow In dt.Rows
+                sb.Append("['" + rows("BloodType").ToString + "'," + rows("BloodCount").ToString + "],")
+            Next
+            sb.Append(" ]);")
+            sb.Append(" var options = {title: ' ',   };   ")
+            sb.Append(" var chart = new google.visualization.PieChart(document.getElementById('PieChart2')); " &
+                      "  chart.draw(data, options); }    " &
+                      "  google.setOnLoadCallback(drawChart); " &
+                      "   </script>")
+
+            PlaceHolder4.Controls.Add(New Literal() With {.Text = sb.ToString()})
+
+        Catch ex As Exception
+
+        Finally
+            dt.Dispose()
+            sb.Clear()
+        End Try
+
+    End Sub
+
+
+    '<!------------- Donut Chart Religions ---------------------> 
+    Sub CompareReligion()
+
+
+        Dim dt As DataTable = Dashboard.ReligionCounter(ddlRegionalOffice.SelectedValue)
+        Dim sb As New StringBuilder
+
+        Try
+
+            sb.Append("<script type='text/javascript'> google.load('visualization', '1', {packages: ['corechart']}); </script>   " &
+                      "  <script type='text/javascript'> " &
+                      " function drawChart() { var data = google.visualization.arrayToDataTable([ " &
+                      "  ['Religion', 'RelgionCount'],")
+            For Each rows As DataRow In dt.Rows
+                sb.Append("['" + rows("Religion").ToString + "'," + rows("RelgionCount").ToString + "],")
+            Next
+            sb.Append(" ]);")
+            sb.Append(" var options = {pieHole: 0.4, title: ' ',  colors:['#1abc9c', '#2ecc71', '#3498db', '#9b59b6', '#34495e', '#16a085', '#27ae60', '#2980b9', '#8e44ad', '#2c3e50', '#f1c40f', '#e67e22', '#e74c3c', '#ecf0f1', '#95a5a6', '#f39c12', '#d35400', '#c0392b', '#bdc3c7', '#7f8c8d']  };   ")
+            sb.Append(" var chart = new google.visualization.PieChart(document.getElementById('PieChart3')); " &
+                      "  chart.draw(data, options); }    " &
+                      "  google.setOnLoadCallback(drawChart); " &
+                      "   </script>")
+
+            PlaceHolder5.Controls.Add(New Literal() With {.Text = sb.ToString()})
+
+        Catch ex As Exception
+
+        Finally
+            dt.Dispose()
+            sb.Clear()
+        End Try
+
+    End Sub
+
+
+    '<!------------- Line Chart for Yearly Recruitment ---------------------> 
+    Sub YearlyRecruitment()
+
+        Dim dt As DataTable = Dashboard.YearlyRecruitment(ddlRegionalOffice.SelectedValue)
+
+        Dim sb As New StringBuilder
+        sb.Append("<script type='text/javascript'>")
+        sb.Append(" google.load('visualization', '1', {packages:['corechart']}); " &
+                    " google.setOnLoadCallback(drawChart); " &
+                    "  function drawChart() { " &
+                    "  var data = google.visualization.arrayToDataTable([['Yearly', 'Contract', 'Regular'],")
+
+        Dim count As Integer = dt.Rows.Count - 1
+        For i As Integer = 0 To count
+            If count = i Then
+                sb.Append("['" + dt.Rows(i)("Yearly").ToString() + "'," + dt.Rows(i)("Contract").ToString() + "," + dt.Rows(i)("Regular").ToString() + "]")
+            Else
+                sb.Append("['" + dt.Rows(i)("Yearly").ToString() + "'," + dt.Rows(i)("Contract").ToString() + "," + dt.Rows(i)("Regular").ToString() + "],")
+            End If
+        Next
+        sb.Append("]);")
+        sb.Append(" var options = { title: ' ', hAxis: {title: ' ',  titleTextStyle: {color: '#333'}}, vAxis: {minValue: 0} };")
+
+        sb.Append(" var chart = new google.visualization.ComboChart(document.getElementById('linechart_material')); chart.draw(data, options); }")
+        sb.Append("   </script> ")
+
+        PlaceHolder3.Controls.Add(New Literal() With {.Text = sb.ToString()})
+
+
+    End Sub
+
+
+    '<!------------- Column Chart for CivilStatus ---------------------> 
+    Sub CompareCivilStatus()
+
+        Dim dt As DataTable = Dashboard.CivilStatusCount()
+
+        Dim sb As New StringBuilder
+        sb.Append("<script type='text/javascript'>")
+        sb.Append(" google.load('visualization', '1', {packages:['corechart']}); " &
+                    " google.setOnLoadCallback(drawChart); " &
+                    "  function drawChart() { " &
+                    "  var data = google.visualization.arrayToDataTable([['Civil Status', 'Single', 'Married', 'Widowed', 'Separated', 'Others'],")
+
+        Dim count As Integer = dt.Rows.Count - 1
+        For i As Integer = 0 To count
+            If count = i Then
+                sb.Append("['Civil Status', " + dt.Rows(i)("Single").ToString() + ", " + dt.Rows(i)("Married").ToString() + "," + dt.Rows(i)("Widowed").ToString() + "," + dt.Rows(i)("Separated").ToString() + "," + dt.Rows(i)("Others").ToString() + "]")
+            Else
+                sb.Append("['Civil Status', " + dt.Rows(i)("Single").ToString() + "," + dt.Rows(i)("Married").ToString() + "," + dt.Rows(i)("Widowed").ToString() + "," + dt.Rows(i)("Separated").ToString() + "," + dt.Rows(i)("Others").ToString() + "],")
+            End If
+        Next
+        sb.Append("]);")
+        sb.Append(" var options = { title: ' ', hAxis: {title: ' ',  titleTextStyle: {color: '#333'}}, vAxis: {minValue: 0} };")
+
+        sb.Append(" var chart = new google.visualization.ColumnChart(document.getElementById('barchart_material')); chart.draw(data, options); }")
+        sb.Append(" </script> ")
+
+        PlaceHolder6.Controls.Add(New Literal() With {.Text = sb.ToString()})
+
+    End Sub
+
+
+
+    '<!------------- Modal Filter for Appointments ---------------------> 
+    Sub UserFilteringModal(title As String, color As String)
+
+        lblAppotinmentTitle.Text = title.ToString
+
+        GvUsers.DataSource = Dashboard.FilterUsers(title, ddlRegionalOffice.SelectedValue.ToString)
+        GvUsers.DataBind()
+
+        nothead.Attributes.Add("class", "modal-header " + color + "")
+        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "openModal1();", True)
+    End Sub
+
+    '<!------------- Modal Popup ---------------------> 
+    Protected Sub lblRegular_Click(sender As Object, e As EventArgs) Handles lblRegular.Click
+        UserFilteringModal("Regular", "bg-blue")
+    End Sub
+    Protected Sub lblContractual_Click(sender As Object, e As EventArgs) Handles lblContractual.Click
+        UserFilteringModal("Contractual", "bg-green")
+    End Sub
+    Protected Sub lblConsultant_Click(sender As Object, e As EventArgs) Handles lblConsultant.Click
+        UserFilteringModal("Consultant", "bg-red")
+    End Sub
+    Protected Sub lblCasual_Click(sender As Object, e As EventArgs) Handles lblCasual.Click
+        UserFilteringModal("Casual", "bg-yellow")
+    End Sub
+
+
+    '<!------------- Select Office ---------------------> 
+    Protected Sub GridView1_SelectedIndexChanged(sender As Object, e As EventArgs) Handles GridView1.SelectedIndexChanged
+        lblUserFilterOffice.Text = GridView1.SelectedRow.Cells(1).Text
+        GVUsersOffice.DataSource = Dashboard.FilterUsersOffice(GridView1.SelectedRow.Cells(1).Text, ddlRegionalOffice.SelectedValue.ToString)
+        GVUsersOffice.DataBind()
+        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "openModal2();", True)
+
+    End Sub
+
+    '<!------------- Color Code for Appointment ---------------------> 
+    Protected Sub GVUsersOffice_RowDataBound(sender As Object, e As GridViewRowEventArgs)
+
+        If e.Row.RowType = DataControlRowType.DataRow Then
+
+            Dim r As String = e.Row.Cells(3).Text
+
+            Select Case r.ToLower()
+                Case "regular"
+                    e.Row.Cells(3).Text = "<span class='badge bg-blue'>Regular</span>"
+                Case "contractual"
+                    e.Row.Cells(3).Text = "<span class='badge bg-green'>Contractual</span>"
+                Case "consultant"
+                    e.Row.Cells(3).Text = "<span class='badge bg-red'>Consultant</span>"
+                Case "casual"
+                    e.Row.Cells(3).Text = "<span class='badge bg-yellow'>Casual</span>"
+                Case Else
+
+            End Select
+
+        End If
+
+    End Sub
+
+
+
+End Class

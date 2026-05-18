@@ -1,0 +1,25 @@
+﻿      .cl 
+        {  background-color: #fff; 
+            margin-top: 0px; 
+            padding: 1px 0px 1px 0px; 
+             list-style:none;
+        }
+
+        .cli 
+        { 
+            background-color: #fff; 
+            margin: 2px; 
+            padding: 10px; 
+            font-size:17px;
+            color: #34495e; 
+            list-style:none;
+        }
+
+        .clh 
+        {  background-color: #3498db;
+           margin: 2px;
+           padding: 10px; 
+           color:#fff; 
+          font-size:17px;
+           list-style:none;
+         }

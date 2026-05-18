@@ -1,0 +1,232 @@
+﻿
+
+System Features Ongoing
+
+ - Advance Search in PDS
+ - Info graphics Dashboard
+ - Plantilla Monitoring
+  MININT-30ARJA0
+
+ June 11 2017
+
+ Change 
+
+ Portal - Site Master Changes and new Images for Dotx and PDS
+ 
+ PDS.aspx - Add Error catch to feet to meter conversion.
+				   catch error view
+
+Records.aspx - Plantilla
+Dashboard.vb - Change Available to Count(*)
+
+Add column occupied for Plantilla
+Add column EndofAppointment for PlantillaOccupiers
+
+
+June 12 2017
+
+Dashboard.aspx -  New Advance Searching
+Dashboard.vb - Add Search Functionalities
+  
+June 13 2017
+
+PDS.aspx - Correction on Others Tab
+PDS.vb
+
+PrintPDS.vb - add 2 new query
+
+SQL OtherSkills
+
+
+June 14 2017
+
+Dashboard.aspx - Add Skills, Recognition and Membership, Add Detailed
+Dashboard.vb 
+
+PDS.aspx typo errors - Reference View
+PrintPDS.vb
+
+PDS.vb - Reference Controls
+ 
+SQL New References Table
+
+
+June 15 2017
+
+Sql
+ftp_ServerName 
+
+ 
+
+June 17 2017
+
+UserProfile.vb - Add GetOfficeCode 
+Add Multi Select .css and .js
+
+Dotx Modification
+
+SQL
+new table aspnet_Modules
+
+
+June 18 2017
+
+New AppAccess.vb
+New aspnet_Modules Table
+Back to Portal Profile.aspx
+
+Change alignments in Dashboard
+
+Property Modification
+
+
+June 19 2017
+
+Report Page
+
+
+June 20 2017
+
+Add Change Password
+Change Password Format Hashed to Clear
+
+Add Attachments to PDS.aspx and PDS.vb
+
+
+June 21 2017
+
+DomainType	nvarchar(50)	 
+
+June 22 2017
+
+add Guid to Eligibility, Education, WorkExperience, Voluntaries, Training, Others
+Modified Attachment Table
+
+PDS.aspx - Modified for Attachments
+PDS.aspx.vb
+PDS.vb
+
+
+June 24 2017
+
+CourtDate Column to Survey Table
+PDS.vb - CourtDate
+PDS.aspx.vb - CourtDate
+PDS.aspx - CourtDate
+
+June 26 2017
+
+Add Insert to dateofbirth and age	
+
+June 27 2017
+
+user_hierarchy table
+
+
+July 2 2017
+
+Add Accomplish_PDS table
+Add PDSVersions table
+
+Modified Records.vb for PDS Version
+Modified Records.aspx.vb for PDS Version
+Modified Records.aspx for PDS Version
+
+Add Label for PDS.aspx to define the PDS Version
+
+Add EmployeePDS.aspx for Personnel Section
+
+
+
+July 3 2017
+
+Property Inventory worked on Records Managment for Records.aspx, Records.aspx.vb and Records.vb
+Property Inventory worked on Attachments and modified Inventory.vb, Home.aspx, Home.aspx.vb, MyItem.aspx and MyItem.aspx.vb
+
+July 5 2017
+
+Add Extra sheet in PDS.aspx, PDS.aspx.vb and PrintPDS.vb
+
+
+
+July 6 2017
+
+Add Extra Column of RegionalOffice to UsersLedger
+RegionalOffice Table to Database
+
+
+July 8 2017
+
+Add New Table UserMiscPhoto
+Modified Dashboard.vb to Present
+Change dropdownlist of Ideology to textbox
+PDS.aspx popup colors
+Change Password Form Removed
+Profile.aspx add signature jquery
+Profile.aspx.vb
+Personnel.vb Modified for Monitor Submission
+Add Monitor Submission Page
+
+July 9 2017
+
+Add Webs.asmx WebServices for AutoComplete Search
+Employee.aspx
+typehead.css
+Add GovID Table to Sql 
+Modified PDS.aspx, PDS.aspx.vb, PDS.vb for GovID
+
+
+
+July 14 2017
+
+Colorways to PDS.vb
+PDS.aspx
+EmployeePDS.aspx.vb
+
+
+
+July 31 2017
+
+remove color field.
+Set Active to GovID field.
+Add Guid to GovID field.
+Dropdown in Appointment Status
+Modify PDS.vb
+Change Dropdown Menus
+
+
+
+
+August 3 2017
+
+Change Computation Buttons to Jquery
+Modify PDS.vb, PDS.aspx, PDS.aspx.vb
+Modify Records.aspx, Records.aspx.vb
+
+
+Add PlantillaDescription Table
+Add Column ItemNo to UsersLedger
+
+
+August 5 2017
+
+Re-Modify Contact Management Page
+Platilla Module
+PDS.vb add Plantilla Class as abstract class
+PlantillaJobDescription Table
+Remodify Plantillas Table
+
+Remodify PDS.vb
+Remodify PDS.aspx.vb and PDS.aspx for google map support
+
+
+
+August 6 2017
+Fixed Bug in Records.aspx.vb
+Add GoodleMaps to EmployeePDS.aspx
+
+
+
+August 9 2017
+
+Finalize PDS

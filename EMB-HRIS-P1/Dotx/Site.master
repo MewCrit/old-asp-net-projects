@@ -1,0 +1,349 @@
+﻿<%@ Master Language="VB" CodeFile="Site.master.vb" Inherits="Dotx_Site" %>
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title> EMB - Dotx</title>
+
+     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+     <meta name="description" content="Environment Management Bureau - Human Resource Information System. - Author James A. Bondoc" />
+
+
+    
+    <%-- Styles --%>
+    <script type="text/javascript" src="../plugins/jQuery/jQuery-2.1.4.min.js"></script>  
+    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css"/>
+    <link href="../plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../dist/css/BSTemp.min.css"/>
+    <link rel="stylesheet" href="../dist/css/skins/_all-skins.min.css"/>
+
+
+    <link href="../plugins/iCheck/all.css" rel="stylesheet" />
+    <link href="../bootstrap/loading.css" rel="stylesheet" />
+    <link href="../bootstrap/Pager.css" rel="stylesheet" />
+    <link href="../plugins/DateJs/CalendarAjaxVersion.css" rel="stylesheet" />
+
+    <%--<script type="text/javascript">
+    var lefttime=25;
+    var interval;
+    interval = setInterval('change()',60000);
+
+
+    function change()
+    {
+       lefttime--;
+       if (lefttime <= 2) alert("the session will be off, left time is " + lefttime + " second!");
+       else if (lefttime == 0)
+           window.location("~/Account/Login.aspx")
+    }
+    </script>--%>
+
+    <asp:ContentPlaceHolder id="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+
+<body class="hold-transition skin-black sidebar-mini">
+    <form id="form1" runat="server">
+           <asp:ScriptManager runat="server"></asp:ScriptManager>
+
+
+        <asp:HiddenField ID="hfApplication" runat="server" />
+
+     <div class="wrapper">
+           <header class="main-header">
+
+                <a href="#" class="logo">
+                    <span class="logo-mini"><b>E</b>MB</span>
+                    <span class="logo-lg"><b>EMB</b> - DOTX </span>
+                </a>
+
+                <nav class="navbar navbar-static-top" role="navigation">
+
+                    <a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button">
+                        <span class="sr-only">Toggle navigation</span>
+                    </a>
+
+                    <div class="navbar-custom-menu">
+                        <ul class="nav navbar-nav">
+                                 <li class="dropdown user user-menu">
+                   
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                    
+                       <asp:Image ID="Image2"  class="user-image" runat="server" />Hello: &nbsp;&nbsp;
+                  
+                      &nbsp;<span class="hidden-xs"> <asp:Label ID="Username" runat="server" Text=""></asp:Label></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                      <!-- The user image in the menu -->
+                      <li class="user-header">
+                 <asp:Image ID="Image1" class="img-circle"  runat="server" />
+                      
+                        <p>
+                           <asp:Label ID="Username1" runat="server" Text="Label"></asp:Label>
+                             <asp:Label ID="UserId" Visible="false"  runat="server" Text="Label"></asp:Label>
+
+                        </p>
+                      </li>
+                    
+                    
+                                    <li class="user-body">
+                                        <div>
+                                            <a href="#"><i class="fa fa-user"></i>&nbsp;<asp:Label ID="FullName" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+                                         <div>
+                                            <a href="#"><i class="fa fa-credit-card"></i>&nbsp;<asp:Label ID="IdNumber" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+                                        <div>
+                                            <a href="#"><i class="fa  fa-black-tie"></i>&nbsp;<asp:Label ID="Position" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+                                        <div>
+                                            <a href="#"><i class="fa  fa-building"></i>&nbsp;<asp:Label ID="Office" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+                                          
+                                    </li>
+                    
+                      <li class="user-footer">
+                      
+                       <div class="pull-left ">
+                              <a href="../Portal/Home.aspx"  class="btn btn-flat btn-primary ">Portal</a>
+                        </div>
+                          
+                         <div class="pull-right">
+                               <asp:LoginStatus ID="HeadLoginStatus" ForeColor="White"  Font-Underline="false" CssClass="btn btn-flat btn-primary"   runat="server" LogoutAction="Redirect" LogoutText="Sign-Out"   LogoutPageUrl="~/Accounts/Login.aspx" />
+                         </div>
+                       
+                      </li>
+                       
+                    </ul>
+                  </li>
+                     
+                    <li>
+                    <a href="#" data-toggle="control-sidebar"><i class="fa fa-globe"></i></a>
+                  </li>
+                        </ul>
+                    </div>
+
+                </nav>
+            </header>
+       
+      
+           <aside class="main-sidebar">
+        <!-- sidebar: style can be found in sidebar.less -->
+        <section class="sidebar">
+          <!-- Sidebar user panel -->
+           
+        
+          <ul class="sidebar-menu">
+            <li class="header">MAIN NAVIGATION</li>
+            
+            <li id="Route" runat="server">
+                <a href="Route.aspx">
+                    <i class="fa fa-paper-plane"></i> <span>Route</span> 
+                </a> 
+            </li> 
+              <li ><a id="NormalSearch" runat="server" href="Search.aspx"><i class="fa fa-search"></i> <span>Search</span>  </a></li> 
+                         <li  ><a id="GlobalSearch" runat="server" href="GlobalSearch.aspx"><i class="fa fa-search"></i> <span>Search</span>  </a></li>
+                         <li   runat="server"><a href="Tray.aspx"><i class="fa fa-bars"></i> <span>Tray <asp:Label ID="lblTray" runat="server" class="label pull-right bg-red" Text="123"></asp:Label></span> </a></li> 
+                         <li  ><a href="Acknowledgement.aspx" ><i class="fa  fa-share"></i> <span>Incoming</span></a></li>   
+                        <%-- <li><a href="Outgoing.aspx"  ><i class="fa fa-reply"></i> Outgoing  </a></li> --%>
+                         <li   id="Receipts" runat="server"><a  href="Receipt.aspx"> <i class="fa fa-reply"></i> <span>Outgoing</span> </a></li> 
+                         <li   runat="server"><a  href="Logbook.aspx"><i class="fa fa-book"></i> <span>Log Book</span> </a></li> 
+                         <li  id="Tray" class="hidden" runat="server"><a href="Action.aspx"><span> For Action</span>  <asp:Label ID="lblDocCount" Font-Bold="true" CssClass="badge bg-red hidden"  runat="server"  Text=""></asp:Label></a></li>
+                         <li    id="Dashboard" runat="server"><a href="Dashboard.aspx"><i class="fa  fa-dashboard "></i> <span>Dashboard</span> </a></li>
+                         <li    id="RecordManage" runat="server"><a href="Records.aspx" ><i class="fa  fa-archive "></i> <span>Records Management </span> </a></li> 
+                      <%--   <li id="Package" runat="server" ><a href="Package.aspx"><i class="fa fa-archive"></i> Package</a></li>--%>
+               
+             
+          </ul>
+        </section>
+ 
+      </aside>  
+      <div class="content-wrapper">
+         
+          <section class="content">
+          
+        <asp:ContentPlaceHolder id="ContentPlaceHolder1" runat="server">
+        
+        </asp:ContentPlaceHolder> 
+          </section >
+        
+      </div> 
+
+
+             <footer class="main-footer">
+                <div class="container">
+                    <div class="pull-right hidden-xs">
+                        Developed by EMB-SISMS 
+                    </div>
+                    <strong>Environment Management Bureau - Planning and Administrative Support System</strong>
+                </div>
+            </footer>
+
+
+
+
+
+       <aside class="control-sidebar control-sidebar-light">
+
+       <div class=" content">
+             
+        
+        <div class="tab-pane" >
+            <h3 class="control-sidebar-heading"><i class="fa fa-pencil "></i> Feedback</h3>
+             
+              <ul class="control-sidebar-menu">
+              <li>
+                <a href="javascript::;" data-toggle="modal" data-target="#myFeedback">
+                  <i class="menu-icon fa fa-edit  bg-green"></i>
+                  <div class="menu-info">
+                    <h3 class="control-sidebar-subheading">Feed back</h3>
+                      <p>Write a Quick feedback for DOTX.</p> 
+                  </div>
+                </a>
+              </li>  
+            </ul>
+           
+          </div>
+
+        <div class="tab-pane" >
+            <h3 class="control-sidebar-heading"><i class="fa fa-globe "></i> Application Portal</h3>
+             
+              <ul class="control-sidebar-menu">
+              <li>
+                 <asp:LinkButton ID="btnNewPDS" runat="server"> 
+                  <i class="menu-icon fa fa-user  bg-blue"></i>
+                  <div class="menu-info">
+                    <h3 class="control-sidebar-subheading">Personal Profiling</h3> 
+                  </div>
+                </asp:LinkButton>
+              </li>
+              <li>
+                <asp:LinkButton ID="btnMR" runat="server"> 
+                  <i class="menu-icon fa fa-shopping-cart bg-blue"></i>
+                  <div class="menu-info">
+                    <h3 class="control-sidebar-subheading">Property Inventory</h3> 
+                  </div>
+               </asp:LinkButton>
+              </li>
+                   <li>
+              <asp:LinkButton ID="btnMisc" runat="server">
+                  <i class="menu-icon fa fa-file-text-o bg-blue"></i>
+                  <div class="menu-info">
+                    <h3 class="control-sidebar-subheading">Misc Forms</h3> 
+                  </div>
+               </asp:LinkButton>
+              </li>
+            </ul>
+           
+          </div>
+             
+             
+  
+
+       </div>
+         
+       </aside> 
+      <div class="control-sidebar-bg"></div>
+          
+
+    </div>  
+
+    
+    <%-- Feedback --%>
+
+      <div id="myFeedback" class="modal fade" role="dialog">
+          <div class="modal-dialog  ">
+               
+            <div class="modal-content">
+              <div class="modal-header bg-green">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title"><i class="fa fa-edit"></i> Write your FeedBack</h4>
+              </div>
+              <div class="modal-body">
+               
+                    <table class="table">
+                        <tr>
+                             <td>
+                                  <i class="fa fa-thumbs-up fa-3x" style="color:forestgreen"></i> <br /> <br />
+                                 <asp:RadioButton ID="isLIKE" GroupName="Category" Text="&nbsp;&nbsp;&nbsp;LIKE" ForeColor="ForestGreen"  runat="server" /></td>
+                             <td>
+                                   <i class="fa fa-lightbulb-o  fa-3x" style="color:yellow "></i> <br /> <br />
+                                 <asp:RadioButton ID="isSUGGESTION" GroupName="Category" ForeColor="Yellow" Text="&nbsp;&nbsp;&nbsp;SUGGESTION" runat="server" /></td>
+
+                             <td>
+                                  <i class="fa fa-meh-o fa-3x" style="color:orange "></i> <br /> <br />
+                                 <asp:RadioButton ID="isCONCERN" GroupName="Category" ForeColor="Orange" Text="&nbsp;&nbsp;&nbsp;CONCERN"  runat="server" /></td>
+                            <td>
+                                  <i class="fa fa-frown-o fa-3x" style="color:#e74c3c "></i> <br /> <br />
+                                <asp:RadioButton ID="isBAD" GroupName="Category" ForeColor="#e74c3c" Text="&nbsp;&nbsp;&nbsp;BAD" runat="server" /></td>
+ 
+                        </tr>
+                    </table>
+                    <br />
+                  <b>Remarks Here</b>&nbsp;<asp:RequiredFieldValidator ID="rf1" ValidationGroup="FB" runat="server" ErrorMessage="* Remarks is Required" ForeColor="Red"  ControlToValidate="txtRemarks" Display="Dynamic"></asp:RequiredFieldValidator>
+                  <asp:TextBox ID="txtRemarks" CssClass="form-control " TextMode="MultiLine"  style="height:150px" runat="server"></asp:TextBox>
+
+              </div>
+              <div class="modal-footer">
+                  <asp:LinkButton ID="btnSave"  class="btn btn-flat btn-primary" Width="150" ValidationGroup="FB" runat="server">Save</asp:LinkButton>
+               </div>
+            </div>
+        </div>
+            </div>
+         
+    <%-- Notifications --%>
+
+             <div id="notifyModal" class="modal fade " role="dialog">
+                   <div class="modal-dialog  "> 
+                        <div class="modal-content">
+                            <div class="modal-header"  runat="server"  >
+                               <button type="button" class="close" data-dismiss="modal">&times;</button>
+                               <h4 class="modal-title"  ><i class="fa fa-bell-o"></i> System Notification</h4>
+                            </div>
+                        <div class="modal-body"> 
+                             <asp:Label ID="lblMessages" Font-Size="Large"  runat="server" Text="Thank you for your feedback"></asp:Label>
+                        
+                        </div>
+                     <div class="modal-footer">
+                   </div>
+                  </div> 
+                </div>
+              </div>
+
+
+
+    <asp:HiddenField ID="hfGuid" runat="server" />
+    <asp:HiddenField ID="hfOffice" runat="server" />
+    <asp:HiddenField ID="hfName" runat="server" />
+    <asp:HiddenField ID="hfRole" runat="server" />
+
+
+
+
+        <%-- Scripts --%>
+        
+        <script type="text/javascript" src="../bootstrap/js/bootstrap.min.js"></script>
+        <script type="text/javascript" src="../dist/js/app.min.js"></script>
+        <script type="text/javascript" src="../dist/js/pages/dashboard.js"></script>
+        <script type="text/javascript" src="../dist/js/demo.js"></script> 
+        <script src="../Scripts/modernizr-2.6.2.js"></script>
+        <script src="../plugins/iCheck/icheck.min.js"></script>
+
+        <script>
+            function notifyModal() {
+                $('#notifyModal').modal('show');
+            }
+           
+            $(document).ready(function () {
+                $('input').iCheck({
+                    checkboxClass: 'icheckbox_flat-blue',
+                    radioClass: 'iradio_flat-blue'
+                });
+            });
+        </script>
+
+    </form>
+</body>
+</html>
+

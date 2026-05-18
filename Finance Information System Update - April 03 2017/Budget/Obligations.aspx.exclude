@@ -1,0 +1,349 @@
+﻿<%@ Page Title="" Language="VB" MasterPageFile="~/Budget/Site.master" EnableViewState="true" EnableEventValidation="false" AutoEventWireup="false" CodeFile="Obligations.aspx.vb" MaintainScrollPositionOnPostback="true"   Inherits="Budget_Obligations" %>
+<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
+
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+      
+      <link href="../Styles/Pop.css" rel="stylesheet" /> 
+    
+</asp:Content>
+
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+
+     <%-- Contents--%>
+   
+        <div>
+            <%-- Header --%>
+            <section class="content">
+                <section class="content-header">
+                    <h1>Budget  
+                        <small>Obligation database</small>
+                    </h1>
+
+                 
+                </section>
+
+                  <asp:UpdateProgress ID="UpdateProgress1" AssociatedUpdatePanelID="UpdatePanel1" runat="server">
+                                   <ProgressTemplate>
+                                        <div class="modal1">
+                                            <div class="center1">
+                                                <img src="../Images/Loadings.gif" />
+                                            </div>
+                                        </div>
+                                    </ProgressTemplate>
+                               </asp:UpdateProgress>
+                        
+                                <asp:UpdatePanel ID="UpdatePanel1" runat="server">
+                                    <ContentTemplate>
+
+                                 
+                                    <%-- Body  --%>
+                                    <section class="content">
+
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+
+                                                            <div class="box">
+                                                                <div class="box-header with-border">
+
+                                                                    <table>
+                                                                        <tr>
+                                                                            <td> <asp:LinkButton ID="btnSearch" class="btn btn-flat btn-primary" CausesValidation="false" runat="server"><i class="fa fa-search"></i></asp:LinkButton>
+                                                                                </td>
+                                                                            <td><asp:TextBox ID="Search" class="form-control" placeholder="Search obligation infos..." runat="server" Width="350px"></asp:TextBox>
+                                                                               </td>
+                                                                            <td><a href="AddObligations.aspx"  class="btn  btn-flat btn-primary " runat="server"><i class="fa fa-plus"></i>&nbsp;&nbsp;New Obligation</a></td>
+                                                                         </tr>
+                                                                    </table>
+
+                                                                    <div class="box-tools pull-right">
+                                      
+                                                                    </div>
+                                                                </div>
+
+                                                                <div class="box-body">
+                                     
+                                      
+                                                                            <asp:LinkButton ID="btnSort" CausesValidation="false" CssClass="btn btn-primary btn-sm btn-flat" data-toggle="tooltip" title="Sorting"  runat="server"><i class="fa fa-sort"></i></asp:LinkButton>
+                                                                            <asp:LinkButton ID="btnStatus" CausesValidation="false" CssClass="btn btn-primary btn-sm btn-flat" data-toggle="tooltip" title="Allocation Status"  runat="server"><i class="fa fa-pie-chart" ></i></asp:LinkButton> 
+                                  
+
+                             
+
+                                                                      <asp:GridView ID="GridView1" EmptyDataText="No Records Found!" runat="server" AllowPaging="True" PageSize="50" OnPageIndexChanging="OnPageIndexChanging" Width="100%" DataKeyNames="GUIDs" Font-Size="Small" CssClass="table-bordered table-hover table" OnRowDataBound="OnRowDataBound" BorderColor="#dadada" OnSelectedIndexChanged="OnSelectedIndexChanged" AutoGenerateColumns="False">
+
+                                                                                        <Columns>
+                                                                                            <asp:BoundField DataField="GUIDs" SortExpression="GUIDs" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="Type" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="ObligationDate" DataFormatString="{0:MMM dd, yyyy}" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="ObligationCN" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="Amount" DataFormatString="{0:N}" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="FundSource" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="Appropriation" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="ExpenseType" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="Payee" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="Payee" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="PRCN" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="PRDate" DataFormatString="{0:MMM dd, yyyy}" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="abcAmount" ItemStyle-CssClass="hide" DataFormatString="{0:N}" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                            <asp:BoundField DataField="RCenter" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+                                                                                              <asp:BoundField DataField="Particulars" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                                                                            </asp:BoundField>
+
+                                                                                            <asp:BoundField DataField="ObligationDate" SortExpression="OblgationDate" HeaderText="Date" DataFormatString="{0:MMM dd, yyyy}" />
+                                                                                            <asp:TemplateField HeaderText="Control No" SortExpression="ObligationCN">
+                                                                                                <ItemTemplate>
+                                                                                                    <%#Eval("ObligationCN")%>
+                                                                                                </ItemTemplate>
+                                                                                            </asp:TemplateField>
+                                                                                            <asp:TemplateField HeaderText="Amount">
+                                                                                                <ItemTemplate>
+                                                                                                    Php&nbsp;<%#Eval("Amount", "{0:N}")%><br />
+                                                                                                </ItemTemplate>
+                                                                                            </asp:TemplateField>
+                                                                                            <asp:TemplateField HeaderText="Payee"> 
+                                                                                                <ItemTemplate>
+                                                                                                    <p>
+                                                                                                     &nbsp;&nbsp; <strong><%#Eval("Payee")%></strong>
+                                                                                                    </p>
+                                                                                                 
+                                                                                                </ItemTemplate>
+                                                                                            </asp:TemplateField>
+                                                                                            <asp:TemplateField HeaderText="Expense Type">
+                                                                                                <ItemTemplate>
+                                                                                                    <table>
+                                                                                                        <tr>
+                                                                                                            <td>
+                                                                                                                <h5><strong>
+                                                                                                                    <asp:Label ID="lbltpe" runat="server" Text=""><%#Eval("Type") %></asp:Label></strong></h5>
+                                                                                                            </td>
+                                                                                                        </tr>
+                                                                                                        <tr>
+                                                                                                            <td>
+                                                                                                                <asp:Label ID="lblapp" runat="server"><%#Eval("Appropriation")%></asp:Label></td>
+                                                                                                        </tr>
+                                                                                                        <tr>
+                                                                                                            <td><%#Eval("ExpenseType")%></td>
+                                                                                                        </tr>
+                                                                                                    </table>
+                                                                                                </ItemTemplate>
+                                                                                            </asp:TemplateField>
+                                                                                            <asp:TemplateField HeaderText="Responsbility Center">
+                                                                                                <ItemTemplate>
+                                                                                                    &nbsp; <asp:Label ID="Label5" runat="server" Font-Size="Large"  Text=""> <%#Eval("RCenter")%></asp:Label> <br />
+
+                                                                                                </ItemTemplate>
+                                                                                            </asp:TemplateField>
+                                                                                            <%--  <asp:TemplateField HeaderText="PR No"  ItemStyle-Height="40" >
+                                                                            <ItemTemplate> 
+                                                                                <%#Eval("PRCN")%><br />
+                                                                            </ItemTemplate>
+                                                                                <ItemStyle Height="40px"></ItemStyle>
+                                                                        </asp:TemplateField>--%>
+                                                                                        </Columns>
+                                                                                        <EmptyDataTemplate>
+
+                                                                                            <h3><i class="fa fa-close" ></i> Sorry No Records found</h3>
+
+                                                                                        </EmptyDataTemplate>
+
+
+                                                                                        <PagerSettings Position="TopAndBottom" />
+                                                                                        <HeaderStyle BackColor="#2980b9" HorizontalAlign="Center" ForeColor="White" />
+                                                                                        <PagerStyle HorizontalAlign="Right" CssClass="pagination-ys" />
+                                                                                    </asp:GridView>
+
+                            
+
+
+                                                                </div>
+
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-4">
+                                                        </div>
+                                                    </div>
+
+
+                                                </section>
+
+
+                 
+                                    <%-- Modal Menu --%> 
+                                    <asp:ModalPopupExtender ID="mpStat" TargetControlID="btnStatus"  BackgroundCssClass="modalBackground" CancelControlID="btnCancel1"  PopupControlID="Panel6" runat="server" />
+                                    <asp:Panel ID="Panel6" Visible="true" Width="35%"  Style="display:none;" CssClass="modalPopupz" runat="server">
+                                       <div style="padding: 0px;"> 
+                                             <div class="header">
+                                                <table class="activity" width="100%">
+                                                    <tr>
+                                                        <td style="font-weight: bold; border: none; text-align: left; font-size: 16pt;"><i class="fa fa-money" ></i> Allocated Status of Year <asp:Label ID="lblyers" runat="server" Text="Label"></asp:Label>  </td>
+                                                        <td style="text-align: right; width: 2.3%;">
+                                                            <asp:Button ID="btnCancel1" runat="server"   CausesValidation="false" CssClass="btn btn-flat btn-danger" Text="X" Width="100%" />
+                                                            <br />
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                          <br />
+                                         &nbsp; Allocated Status of Budget per Expense Class as of this day.
+                                             <asp:GridView ID="GVT" runat="server" Width="100%" HeaderStyle-CssClass="hidden" CssClass="table table-bordered" OnRowDataBound="GVT_RowDataBound" AutoGenerateColumns="False" CellPadding="4" GridLines="None">
+                                                    <Columns>
+                                                        <asp:TemplateField>
+                                                            <ItemTemplate>
+                                                                <h4>
+                                                                    <asp:Label ID="lblexpclass" runat="server"><%#Eval("Type")%></asp:Label>:
+                                                                </h4>
+                                                            </ItemTemplate>
+                                                        </asp:TemplateField>
+                                                        <asp:TemplateField>
+                                                            <ItemTemplate>
+                                                                <h4>Php&nbsp;<%#Eval("sumer", "{0:N}")%></h4>
+                                                            </ItemTemplate>
+                                                        </asp:TemplateField>
+                                                    </Columns>
+
+                                                </asp:GridView>
+          
+
+                                    </asp:Panel>
+
+                                    <asp:ModalPopupExtender ID="mpSort" TargetControlID="btnSort" BackgroundCssClass="modalBackground" CancelControlID="btnCancel2"  PopupControlID="Panel5" runat="server" />
+                                    <asp:Panel ID="Panel5" Style="border: solid; display:none; width: 30%; border-color: #66a3ff;" CssClass="modalPopupz" runat="server">
+                                           <div style="padding: 0px;"> 
+                                             <div class="header">
+                                                <table class="activity" width="100%">
+                                                    <tr>
+                                                        <td style="font-weight: bold; border: none; text-align: left; font-size: 16pt;"><i class="fa fa-sort-alpha-desc" ></i> Sort Obligations </td>
+                                                        <td style="text-align: right; width: 2.3%;">
+                                                            <asp:Button ID="btnCancel2" runat="server"   CausesValidation="false" CssClass="btn btn-flat btn-danger" Text="X" Width="100%" />
+                                                            <br />
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                          <br />
+                                        <div class="col-lg-12" >
+
+                                                <div class="form-group">
+                                                  <b> Expense Class  </b> 
+
+                                                    <asp:DropDownList ID="ddlFilter" AutoPostBack="true" CssClass="form-control"   runat="server">
+                                                        <asp:ListItem></asp:ListItem>
+                                                        <asp:ListItem>MOOE</asp:ListItem>
+                                                        <asp:ListItem>CO</asp:ListItem>
+                                                        <asp:ListItem>PS</asp:ListItem>
+                                                    </asp:DropDownList>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label class="control-sidebar-subheading">
+                                                    <b> Sort by Year</b>   
+               
+                                                    </label>
+                                                    <asp:DropDownList ID="ddlyear" AutoPostBack="true" CssClass="form-control"   runat="server">
+                                                        <asp:ListItem></asp:ListItem>
+                                                        <asp:ListItem>2016</asp:ListItem>
+                                                        <asp:ListItem>2017</asp:ListItem>
+                                                        <asp:ListItem>2018</asp:ListItem>
+                                                    </asp:DropDownList>
+                                                </div>
+
+                                        </div>
+         
+         
+
+                                    </asp:Panel>
+
+                                    <%-- /Modal Menu --%>
+
+
+                                  </ContentTemplate> 
+                                </asp:UpdatePanel>
+
+
+            </section>
+
+            <%-- / Body  --%>
+        </div>
+
+   
+
+    <%-- Pop-Up Modals--%>
+
+ 
+
+
+     
+
+
+    <%-- Hidden Values --%>
+
+    <asp:Label ID="Name" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Office" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Email" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Unit" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Date" runat="server" Visible="false"></asp:Label>
+
+    <%--/ Hidden Values --%> 
+    <script src="../plugins/Float.js"></script>
+      
+
+
+<%--    <script src="../plugins/jquery-1.4.1.min.js"></script>--%>
+    <script type="text/javascript">
+        $(function () {
+            $(".Validators").Float();
+        });
+    </script>
+     
+</asp:Content>
+

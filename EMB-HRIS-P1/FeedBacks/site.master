@@ -1,0 +1,150 @@
+﻿<%@ Master Language="VB" CodeFile="site.master.vb" Inherits="FeedBacks_site" %>
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server"> 
+      <title> EMB - FeedBack</title>
+
+     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+     <meta name="description" content="Environment Management Bureau - Human Resource Information System. - Author James A. Bondoc" />
+
+
+    <script src="../plugins/jQuery/jQuery-2.1.4.min.js"></script>
+    <link type="text/css"  href="../dist/css/jquery-ui.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css"/>
+    <link rel="stylesheet" href="../dist/css/BSTemp.min.css"/>
+    <link rel="stylesheet" href="../dist/css/skins/_all-skins.min.css"/>
+    <link href="../bootstrap/Pager.css" rel="stylesheet" />
+    <link href="../plugins/iCheck/all.css" rel="stylesheet" />
+    <asp:ContentPlaceHolder id="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body class="hold-transition skin-black-light layout-top-nav">
+    <form id="form1" runat="server">
+         <asp:ScriptManager runat="server"></asp:ScriptManager>
+
+   
+          <asp:HiddenField ID="hfApplication" runat="server" />
+
+     <div class="wrapper">
+
+      <header class="main-header">
+        <nav class="navbar navbar-static-top">
+          <div class="container">
+            <div class="navbar-header">
+              <a href="#"   class="navbar-brand"> EMB - Feedback <b>
+         </b> </a>
+              <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar-collapse">
+                <i class="fa fa-bars"></i>
+              </button>
+            </div>
+
+            
+            <div class="collapse navbar-collapse pull-left" id="navbar-collapse">
+              <ul class="nav navbar-nav">
+                 <li id="Route" runat="server"><a href="Home.aspx">  Home</a></li> 
+                 <li  runat="server" ><a href="Guides.aspx">  Module Guides   </a></li> 
+                 <li><a href="About.aspx">About</a></li>  
+              </ul>
+           
+            </div> 
+           
+              <div class="navbar-custom-menu">
+                <ul class="nav navbar-nav">
+                
+              
+               
+                  <li class="dropdown user user-menu">
+                   
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                    
+                   <i class="fa fa-user"></i>   Hello:
+                  
+                      &nbsp;<span class="hidden-xs"> <asp:Label ID="Username" runat="server" Text=""></asp:Label></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                      <!-- The user image in the menu -->
+                      <li class="user-header">
+         <asp:Image ID="Image1" class="img-circle"  runat="server" />
+                      
+                        <p>
+                           <asp:Label ID="Username1" runat="server" Text="Label"></asp:Label>
+                             <asp:Label ID="UserId" Visible="false"  runat="server" Text="Label"></asp:Label>
+
+                        </p>
+                      </li>
+                    
+                    
+                                    <li class="user-body">
+                                        <div>
+                                            <a href="#"><i class="fa fa-user"></i>&nbsp;<asp:Label ID="FullName" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+                                         <div>
+                                            <a href="#"><i class="fa fa-credit-card"></i>&nbsp;<asp:Label ID="IdNumber" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+                                        <div>
+                                            <a href="#"><i class="fa  fa-black-tie"></i>&nbsp;<asp:Label ID="Position" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+                                        <div>
+                                            <a href="#"><i class="fa  fa-building"></i>&nbsp;<asp:Label ID="Office" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+                                          
+                                    </li>
+                    
+                      <li class="user-footer">
+                       <div class="pull-left ">
+                                           <a href="../Portal/Home.aspx"  class="btn btn-flat btn-primary ">Portal</a>
+                                        </div>
+                          
+                                        <div class="pull-right">
+                                          <asp:LoginStatus ID="HeadLoginStatus" ForeColor="White"  Font-Underline="false" CssClass="btn btn-flat btn-primary"   runat="server" LogoutAction="Redirect" LogoutText="Sign-Out"   LogoutPageUrl="~/Accounts/Login.aspx" />
+                                        </div>
+                       
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+              </div> 
+          </div> 
+        </nav>
+      </header>
+     
+      <div class="content-wrapper">
+        <div class="container">
+         
+          <section class="content">
+        <asp:ContentPlaceHolder id="ContentPlaceHolder1" runat="server">
+        
+        </asp:ContentPlaceHolder>
+      </section >
+        </div> 
+      </div> 
+      <footer class="main-footer">
+        <div class="container">
+          <div class="pull-right hidden-xs">
+            <b>Developed by PPPDD-SISMS <i class="fa fa-copyright"></i></b> 
+          </div>
+        
+        </div> 
+      </footer>
+    </div>  
+
+
+
+        
+    <asp:HiddenField ID="hfGuid" runat="server" />
+    <asp:HiddenField ID="hfOffice" runat="server" />
+    <asp:HiddenField ID="hfName" runat="server" />
+    <asp:HiddenField ID="hfRole" runat="server" />
+
+     
+      <script src="../bootstrap/js/bootstrap.min.js"></script>
+      <script src="../dist/js/app.min.js"></script>
+      <script src="../dist/js/demo.js"></script> 
+      <script src="../plugins/iCheck/icheck.min.js"></script>
+
+    </form>
+</body>
+</html>

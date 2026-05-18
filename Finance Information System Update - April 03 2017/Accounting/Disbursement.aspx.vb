@@ -1,0 +1,136 @@
+﻿Imports System.Data
+Imports System.Text
+
+
+Partial Class Accounting_Disbursement
+    Inherits System.Web.UI.Page
+
+    Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+
+        If Session("Name") IsNot Nothing Then
+            Name.Text = Session("Name").ToString()
+        Else
+            Response.Redirect("~/Accounts/LoginPage.aspx")
+        End If
+
+
+        If Not Page.IsPostBack Then
+            Dim sl As New SeperateLogin
+            sl = SeperateLogin.UserProf(Session("Name").ToString)
+            If Not sl.Name Is Nothing Then
+                Me.Email.Text = sl.Email.ToString
+                Me.Unit.Text = sl.Modules.ToString
+                Me.Office.Text = sl.Agency.ToString
+                Me.Date.Text = sl.DateRegistered.ToString
+
+            End If 
+
+            '   GridView1.Visible = False
+
+        End If
+
+        If Not Page.IsPostBack Then
+
+            MultiView1.ActiveViewIndex = 0
+
+            GenerateYear()
+
+            'DisbursedObligations()
+        End If
+
+
+    End Sub
+
+  
+
+    Protected Sub btnAddNew_Click(sender As Object, e As EventArgs) Handles btnAddNew.Click
+
+        MultiView1.ActiveViewIndex = 1
+
+    End Sub
+
+     
+    Protected Sub btnSave_Click(sender As Object, e As EventArgs) Handles btnSave.Click
+       
+
+        Dim newGuids As String = Guid.NewGuid.ToString
+
+        Dim vb As New Disbursement
+        vb.Guid = newGuids.ToString
+         vb.Payee = DBNull.Value.ToString
+        vb.DisburseDate = Me.txtDate.Text
+        vb.DisburseCN = Me.txtVoucherNumber.Text
+        
+
+        vb.Remarks = txtRemarks.Text
+        vb.Office = Me.Office.Text
+        vb.CreatedBy = Me.Name.Text
+
+        vb.InsertDisburse(vb)
+        Response.Redirect("ViewDisbursement.aspx?guid=" + newGuids.ToString)
+       
+          
+    End Sub
+
+
+
+    Protected Sub btnSearch_Click(sender As Object, e As EventArgs) Handles btnSearch.Click
+        ViewDisbursement()
+    End Sub
+
+
+    Sub ViewDisbursement()
+
+        Dim vd As New Obligation
+        Dim ds As DataSet = vd.SearchVoucher(Search.Text.Trim, Office.Text, ddlyear.SelectedValue)
+        GridView1.DataSource = ds.Tables(0)
+        GridView1.DataBind()
+
+    End Sub
+
+    Sub ViewDisbursementDate()
+
+        Dim vd As New Obligation
+        Dim ds As DataSet = vd.SearchVoucherDate(Search.Text.Trim, Office.Text, ddlyear.SelectedValue, txtDate1.Text, txtDate2.Text)
+        GridView1.DataSource = ds.Tables(0)
+        GridView1.DataBind()
+
+    End Sub
+    Sub GenerateYear()
+
+        ddlyear.Items.Add("")
+         
+        For i As Integer = 2015 To Year(Now) 
+            ddlyear.Items.Add(i) 
+        Next 
+        ddlyear.SelectedValue = Year(Now) 
+
+    End Sub
+
+
+    Protected Sub OnPageIndexChanging(sender As Object, e As GridViewPageEventArgs)
+        GridView1.PageIndex = e.NewPageIndex
+
+
+    End Sub
+     
+    Protected Sub GridView1_SelectedIndexChanged(sender As Object, e As EventArgs) Handles GridView1.SelectedIndexChanged
+
+        Response.Redirect("ViewDisbursement.aspx?guid=" + GridView1.SelectedValue.ToString)
+
+    End Sub
+
+
+
+    Protected Sub LinkButton1_Click(sender As Object, e As EventArgs) Handles LinkButton1.Click
+        MultiView1.ActiveViewIndex = 0
+    End Sub
+
+    Protected Sub ddlyear_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlyear.SelectedIndexChanged
+        ViewDisbursement()
+    End Sub
+
+    Protected Sub btnDateRange_Click(sender As Object, e As EventArgs) Handles btnDateRange.Click
+        ViewDisbursementDate()
+    End Sub
+End Class

@@ -1,0 +1,118 @@
+﻿Imports Microsoft.VisualBasic
+
+Public Class iReserveCodes
+
+
+    ''''' Gridview View States  '''' 
+
+
+    '' GV Child 
+
+    'Sub ViewChildrens()
+
+    '    Dim dt As New DataTable()
+    '    dt.Columns.AddRange(New DataColumn(1) {New DataColumn("Name"), New DataColumn("DateofBirth")})
+    '    ViewState("GVChildren") = dt
+    '    GVChildrens()
+
+    'End Sub
+
+
+    'Protected Sub GVChildrens()
+    '    GVChildren.DataSource = DirectCast(ViewState("GVChildren"), DataTable)
+    '    GVChildren.DataBind()
+    'End Sub
+
+
+    'Sub AddChild()
+    '    Dim dt As DataTable = DirectCast(ViewState("GVChildren"), DataTable)
+    '    dt.Rows.Add(ChildName.Text, ChildBirth.Text)
+    '    ViewState("GVChildren") = dt
+    '    GVChildrens()
+
+    '    ChildName.Text = String.Empty
+    '    ChildBirth.Text = String.Empty
+
+    'End Sub
+
+
+    '' GV Education
+
+    'Sub ViewEducations()
+
+    '    Dim dt As New DataTable()
+    '    dt.Columns.AddRange(New DataColumn(7) {New DataColumn("SchoolLevel"), New DataColumn("School"), New DataColumn("EducationDegree"), New DataColumn("From1"), New DataColumn("To1"), New DataColumn("HighestLevel"), New DataColumn("YearGraduated"), New DataColumn("Scholarship")})
+    '    ViewState("GVEducation") = dt
+    '    GVEducations()
+
+    'End Sub
+
+
+    'Protected Sub GVEducations()
+    '    GVEducation.DataSource = DirectCast(ViewState("GVEducation"), DataTable)
+    '    GVEducation.DataBind()
+    'End Sub
+
+
+    'Sub AddEducation()
+    '    Dim dt As DataTable = DirectCast(ViewState("GVEducation"), DataTable)
+    '    dt.Rows.Add(SchoolLevel.SelectedItem.Text, SchoolName.Text, DegreeCourse.Text, SchoolFrom.Text, SchoolTo.Text, HighestLevel.Text, YearGraduated.Text, Scholarship.Text)
+    '    ViewState("GVEducation") = dt
+    '    GVEducations()
+
+    'End Sub
+
+
+
+
+
+    'Protected Sub btnAddChild_Click(sender As Object, e As EventArgs) Handles btnAddChild.Click
+    '    AddChild()
+    'End Sub
+
+    'Protected Sub GVChildren_RowDeleting(sender As Object, e As GridViewDeleteEventArgs)
+    '    Dim index As Integer = Convert.ToInt32(e.RowIndex)
+    '    Dim dt As DataTable = TryCast(ViewState("GVChildren"), DataTable)
+    '    dt.Rows(index).Delete()
+    '    ViewState("GVChildren") = dt
+    '    GVChildrens()
+
+    'End Sub
+
+
+
+    'Protected Sub btnAddAcademics_Click(sender As Object, e As EventArgs) Handles btnAddAcademics.Click
+    '    AddEducation()
+    'End Sub
+
+
+    'Protected Sub GVEducation_RowDeleting(sender As Object, e As GridViewDeleteEventArgs)
+    '    Dim index As Integer = Convert.ToInt32(e.RowIndex)
+    '    Dim dt As DataTable = TryCast(ViewState("GVEducation"), DataTable)
+    '    dt.Rows(index).Delete()
+    '    ViewState("GVEducation") = dt
+    '    GVEducations()
+    'End Sub
+
+
+
+
+
+End Class
+
+
+
+
+
+	
+				'If IsDBNull(Dotx.GetLastControlNumber.ToString) Then
+                '    Dotx1 = item.Value + "-" + Now.Year.ToString + "-" + Now.Month.ToString + "-" + "1"
+                'Else
+                '    Dotx1 = Dotx.GetLastControlNumber.ToString
+                'End If
+
+                'If CType(Dotx1.Split("-"c)(0), Integer) <> Now.Year OrElse CType(Dotx1.Split("-"c)(1), Integer) <> Now.Month Then
+                '    newDotx1 = item.Value + "-" + Now.Year.ToString + "-" + Now.Month.ToString + "-" + "1"
+                'Else
+                '    newDotx1 = item.Value + "-" + Now.Year.ToString + "-" + Now.Month.ToString + "-" + ((CType(Dotx1.Split("-"c)(2), Integer) + 1) - 1).ToString
+                'End If

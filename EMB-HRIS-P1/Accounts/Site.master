@@ -1,0 +1,89 @@
+﻿<%@ Master Language="VB" CodeFile="Site.master.vb" Inherits="Accounts_Site" %>
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+
+    <!-- Account Master Page -->
+
+    <title>EMB - PASS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+
+
+    <!-- Styles -->
+    <link href="../Styles/Site2.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css" />
+    <link href="../dist/css/BSTemp.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../dist/css/skins/_all-skins.min.css" />
+    <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+
+
+
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+
+
+</head>
+
+
+<body class="hold-transition skin-black-light layout-top-nav">
+    <form id="form1" runat="server">
+        <div class="wrapper">
+
+             <!-- Header --> 
+            <header class="main-header">
+                <nav class="navbar navbar-static-top">
+                    <div class="container">
+
+                         <!-- Title --> 
+                        <div class="navbar-header">
+                            <a href="Login.aspx" class="navbar-brand"><b>EMB - </b>Planning and Administrative Support System</a>
+                            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar-collapse">
+                                <i class="fa fa-bars"></i>
+                            </button>
+                        </div>
+
+
+                        <div class="navbar-custom-menu">
+                            <ul class="nav navbar-nav"> 
+
+                                <!-- Contacts --> 
+                                <li class="dropdown user user-menu">
+                                    <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                        <span class="hidden-xs">For technical concerns, please call (02) 920-2232 or email support@emb.gov.ph </span>
+                                    </a>
+
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </header>
+
+             <!-- Body --> 
+            <div class="content-wrapper">
+                <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                </asp:ContentPlaceHolder>
+            </div>
+
+
+             <!-- Footer --> 
+            <footer class="main-footer">
+                <div class="container">
+                    <div class="pull-right hidden-xs">
+                        Developed by EMB-SISMS
+                    </div>
+                    <strong>Environment Management Bureau - Planning and Administrative Support System</strong>
+                </div>
+            </footer>
+
+
+            <!-- Styles --> 
+            <script src="../plugins/jQuery/jQuery-2.1.4.min.js"></script>
+            <script src="../bootstrap/js/bootstrap.min.js"></script>
+            
+        </div>
+    </form>
+</body>
+</html>

@@ -1,0 +1,210 @@
+﻿<%@ Page Title="Allocations" Language="VB" MasterPageFile="~/Budget/Site.master" AutoEventWireup="false" CodeFile="ObligationInternalAllocation.aspx.vb" Inherits="Budget_ObligationInternalAllocation" %>
+<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+      <link href="../Styles/Pop.css" rel="stylesheet" />
+</asp:Content>
+
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+   
+    <asp:Label ID="lbllevel" CssClass="hide" runat="server" Text="Label"></asp:Label>
+    <asp:Label ID="lbluserguid" CssClass="hide" runat="server" Text=""></asp:Label>
+     
+     
+            <%-- Header --%> 
+            <section class="content">
+                <section class="content-header">
+                    <h1> Allocation  </h1>
+
+                    <%-- Body  --%>
+                </section>
+  
+              <br />
+                
+          
+
+                <asp:Literal ID="Literal1" runat="server"></asp:Literal>
+             
+             <ul class="nav nav-tabs">
+                <li class="active"><a data-toggle="tab" href="#1s"><b>DBM Allocation</b></a></li>
+                <li><a data-toggle="tab" href="#2s"><b>EMB Internal Allocation</b></a></li>
+            </ul>
+             <div class="tab-content">
+                 
+                <div id="1s" class="tab-pane fade in active">
+
+
+                      
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="box">
+                                <div class="box-header with-border">
+                                    <div class="breadcrumb">
+                                          <i class="fa fa-question-circle"></i>    Internal Allocation of Department of Budget and Management - Check available amounts per Object class.
+                                        </div>
+                                 
+
+                                    <table>
+                                        <tr>
+                                            <td>
+                                                <asp:LinkButton ID="btnSearch" class="btn btn-primary"   CausesValidation="false" runat="server"><i class="fa fa-search"></i></asp:LinkButton></td>
+                                            <td>
+                                                <asp:TextBox ID="Search" class="form-control"   placeholder="Search UACS code..." runat="server" Width="350px"></asp:TextBox></td>
+                                            <td class="auto-style1">&nbsp;</td>
+                                         </tr>
+                                    </table>
+
+                                    <div class=" pull-right">
+                                        
+                                        <asp:LinkButton ID="btnTemplate" CssClass="btn btn-flat btn-primary  "    runat="server"><i class="fa fa-file" ></i> Upload Template</asp:LinkButton>
+                                    </div>
+                                </div>
+
+               
+                                <div class="box-body">
+                                   
+                                     
+                                       
+                                    
+                                        <asp:GridView ID="GridView1" runat="server" AutoGenerateColumns="false"  CssClass="table table-bordered table-hover"   >
+                                            <Columns>
+                                                  <asp:TemplateField HeaderText="No.">
+                                                    <ItemTemplate>
+                                                        <%#Container.DataItemIndex +1 %>.
+                                                    </ItemTemplate>
+                                                 </asp:TemplateField>
+                                                <asp:BoundField DataField="Appropriation" HeaderText="Appropriation" />
+                                                 <asp:BoundField DataField="ExpenseType" HeaderText="Expense Type" />
+                                                 <asp:BoundField DataField="AmountAllocated" DataFormatString="{0:N}" HeaderText="Amount" />
+
+                                            </Columns>
+                                                      <HeaderStyle BackColor="#2980b9" ForeColor="White"  />
+
+                                        </asp:GridView>
+
+                                     
+                                </div>
+                                
+                                <div class="pull-right" >
+                                   <asp:LinkButton ID="btnExtract" CssClass="btn btn-primary btn-flat btn-lg" Width="200" runat="server"><i class="fa fa-file-excel-o" ></i> Download Excel</asp:LinkButton>
+
+                                <asp:LinkButton ID="btnDelete" CssClass="btn btn-danger btn-lg  btn-flat" Width="150"    OnClientClick="return confirm('This action will permanently DELETE ALL THE RECORDS IN THE ALLOCATION. Do you want to continue?')"  runat="server"><i class="fa fa-trash" ></i> Delete</asp:LinkButton>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                     
+
+                 </div> 
+
+                <div id="2s" class="tab-pane fade">
+                    <asp:Label ID="lblYears" CssClass="hidden" runat="server" Text="Label"></asp:Label>
+                  <div class="row">
+                        <div class="col-md-12">
+                            <div class="box">
+                            
+                             <div class="box-header with-border">
+                                      <div class="breadcrumb">
+                                          <i class="fa fa-question-circle"></i> Internal Allocation of Environment Managemen Bureau - Check the allocated amount of Environment Management Bureau per Offices established by Planning Policy Programming Development Division (PPPDD).
+                                        </div>  
+                            </div>
+
+               
+                                <div class="box-body">
+                                   
+                                    <asp:GridView ID="GVEMBAllocation"  AutoGenerateColumns="false"  CssClass="table table-hover table-bordered" Width="100%" runat="server">
+                                        <Columns>
+                                               <asp:BoundField DataField="OfficeCode" HeaderText="Office" />
+                                                <asp:BoundField DataField="MOOE" HeaderText="MOOE" DataFormatString="{0:N}" />
+                                                <asp:BoundField DataField="PS" HeaderText="PS" DataFormatString="{0:N}" />
+                                                <asp:BoundField DataField="CO" HeaderText="CO" DataFormatString="{0:N}" />
+                                                <asp:BoundField DataField="Total" HeaderText="Total" DataFormatString="{0:N}" />
+
+                                        </Columns>
+                                                  <HeaderStyle BackColor="#2980b9" ForeColor="White"  />
+
+                                    </asp:GridView>
+                               
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>  
+               
+            </div>
+                             
+                 
+      <asp:ModalPopupExtender ID="mpDBMAllocation" TargetControlID="btnTemplate" BackgroundCssClass="modalBackground" CancelControlID="Button1" PopupControlID="Panel1" runat="server" />
+    <asp:Panel ID="Panel1" Style="border: solid; display: none; width: 90%; border-color: #66a3ff;" CssClass="modalPopupz" runat="server">
+        <div style="padding: 0px;">
+            <div class="header">
+                <table class="activity" width="100%">
+                    <tr>
+                        <td style="font-weight: bold; border: none; text-align: left; font-size: 16pt;"><i class="fa fa-table"></i> Upload DBM Allocation </td>
+                        <td style="text-align: right; width: 2.3%;">
+                            <asp:Button ID="Button1" runat="server" CausesValidation="false" CssClass="btn btn-flat btn-danger" Text="X" Width="100%" />
+                            <br />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+         <div class="breadcrumb">
+            <i class="fa fa-question-circle"></i> Upload DBM Allocation excel format only xlsx. Once you've uploaded the template click save in order to save it in the database. </div>
+         
+        <div class="col-lg-12"> 
+            <table>
+                <tr>
+                    <td> <asp:LinkButton ID="btnUpload" CssClass="btn btn-primary btn-flat"  runat="server"><i class="fa fa-upload" ></i> Upload Template</asp:LinkButton> </td>
+                    <td> <asp:FileUpload ID="fu1Uploadings" CssClass="form-control"  runat="server" /></td>
+                </tr>
+            </table>
+             
+           
+            <div style="overflow:scroll; height:400px; overflow-x:hidden  ">
+               
+            <asp:GridView ID="GridView2" CssClass="table table-bordered"  Width="100%" runat="server"> 
+                 
+            </asp:GridView>
+
+             </div>
+            <div style="text-align:center;">
+               <asp:Button ID="btnSave" CssClass="btn btn-primary btn-flat btn-lg" OnClientClick="return confirm('Make sure you have double Check the Excel you are about to upload to the database..')" Width="150" runat="server" Text="Save" />
+
+                  </div> 
+           
+
+        </div>
+
+
+
+    </asp:Panel>
+
+                    
+
+               
+          </section>
+
+            <%-- / Body  --%>
+         
+
+
+
+      <%-- Hidden Values --%>
+
+    <asp:Label ID="Name" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Office" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Email" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Unit" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Date" runat="server" Visible="false"></asp:Label>
+
+    <%--/ Hidden Values --%> 
+  
+
+</asp:Content>
+

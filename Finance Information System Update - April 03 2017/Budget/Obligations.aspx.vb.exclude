@@ -1,0 +1,239 @@
+﻿Imports System.Configuration
+Imports System.Data
+Imports System.Data.SqlClient
+Imports System.Text.RegularExpressions
+Imports System.Web.UI.WebControls
+Imports System.Drawing
+Imports System.IO
+Partial Class Budget_Obligations
+    Inherits System.Web.UI.Page
+    Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+
+        If Session("Name") IsNot Nothing Then
+            Name.Text = Session("Name").ToString()
+        Else
+            Response.Redirect("~/Accounts/LoginPage.aspx")
+        End If
+
+
+        If Not Page.IsPostBack Then
+            Dim sl As New SeperateLogin
+            sl = SeperateLogin.UserProf(Session("Name").ToString)
+            If Not sl.Name Is Nothing Then
+                Me.Email.Text = sl.Email.ToString
+                Me.Unit.Text = sl.department.ToString
+                Me.Office.Text = sl.office.ToString
+                Me.Date.Text = sl.DateRegistered.ToString
+
+            End If
+            Dim lb As String = Office.Text.ToString.Trim()
+
+            If lb = "CO" Then
+                Me.Office.Text = "Central Office"
+            ElseIf lb = "RO1" Then
+                Me.Office.Text = "Region1"
+            ElseIf lb = "RO2" Then
+                Me.Office.Text = "Region2"
+            ElseIf lb = "RO3" Then
+                Me.Office.Text = "Region3"
+            ElseIf lb = "RO4" Then
+                Me.Office.Text = "Region4"
+            ElseIf lb = "RO5" Then
+                Me.Office.Text = "Region5"
+            ElseIf lb = "RO6" Then
+                Me.Office.Text = "Region6"
+            ElseIf lb = "RO7" Then
+                Me.Office.Text = "Region7"
+            ElseIf lb = "RO8" Then
+                Me.Office.Text = "Region8"
+            ElseIf lb = "RO9" Then
+                Me.Office.Text = "Region9"
+            ElseIf lb = "R10" Then
+                Me.Office.Text = "Region10"
+            ElseIf lb = "R11" Then
+                Me.Office.Text = "Region11"
+            ElseIf lb = "R12" Then
+                Me.Office.Text = "Region12"
+            ElseIf lb = "R13" Then
+                Me.Office.Text = "Region13"
+            ElseIf lb = "R4A" Then
+                Me.Office.Text = "Region4A"
+            ElseIf lb = "R4B" Then
+                Me.Office.Text = "Region4B"
+            End If
+
+            Dim offt As String = Me.Office.Text.ToString.Trim()
+            ' Me.ViewObligation()
+            Me.SearchS()
+            
+            Me.TOTALZ()
+        End If
+
+        lblyers.Text = System.DateTime.Now.Year
+
+        
+
+    End Sub
+
+
+    Protected Sub Search_TextChanged(sender As Object, e As EventArgs) Handles Search.TextChanged
+        SearchS()
+    End Sub
+
+    Private Sub EXPclass()
+
+        For Each row As GridViewRow In GridView1.Rows
+            Dim lbltpe As Label = TryCast(row.Cells(18).Controls(0).FindControl("lbltpe"), Label)
+
+            If lbltpe.Text = "MOOE" Then
+                lbltpe.ForeColor = System.Drawing.Color.Blue
+            ElseIf lbltpe.Text = "CO" Then
+                lbltpe.ForeColor = System.Drawing.Color.Red
+            ElseIf lbltpe.Text = "PS" Then
+                lbltpe.ForeColor = System.Drawing.Color.Green
+            End If
+        Next
+    End Sub
+     
+     
+ 
+    'GridView
+
+    Public Sub ViewObligation()
+        Dim vo As New Obligation
+        Dim ds As DataSet = vo.Search(Me.Search.Text, Office.Text.ToString.Trim())
+        GridView1.DataSource = ds.Tables(0)
+        GridView1.DataBind()
+    End Sub
+
+    Protected Sub OnPageIndexChanging(sender As Object, e As GridViewPageEventArgs)
+        GridView1.PageIndex = e.NewPageIndex
+         Me.SearchS() 
+    End Sub
+
+    Protected Sub GridView1_RowDataBound(sender As Object, e As System.Web.UI.WebControls.GridViewRowEventArgs) Handles GridView1.RowDataBound
+        If e.Row.RowType = DataControlRowType.DataRow Then
+            If e.Row.Cells(6).Text = "Check All PPA" Then
+                CType(e.Row.FindControl("lblapp"), Label).Text = "This Obligation has multiple PPA and object codes"
+                CType(e.Row.FindControl("lblapp"), Label).ForeColor = Color.Red
+                CType(e.Row.FindControl("lblapp"), Label).Font.Bold = True
+            End If
+        End If
+    End Sub
+
+    Protected Sub OnRowDataBound(sender As Object, e As GridViewRowEventArgs) Handles GridView1.RowDataBound
+        If e.Row.RowType = DataControlRowType.DataRow Then
+            e.Row.Attributes("onclick") = Page.ClientScript.GetPostBackClientHyperlink(Me.GridView1, "Select$" & e.Row.RowIndex)
+            e.Row.ToolTip = "Click to select this row"
+        End If
+
+    End Sub
+
+    Protected Sub OnSelectedIndexChanged(sender As Object, e As EventArgs) Handles GridView1.SelectedIndexChanged
+        For Each row As GridViewRow In GridView1.Rows
+            If row.RowIndex = GridView1.SelectedIndex Then
+                row.BackColor = ColorTranslator.FromHtml("#A1DCF2")
+                row.ToolTip = String.Empty
+            Else
+                row.BackColor = ColorTranslator.FromHtml("#FFFFFF")
+                row.ToolTip = "Click to select this row."
+            End If
+        Next
+
+        Response.Redirect("ViewObligation.aspx?guid=" + GridView1.SelectedValue.ToString)
+
+         
+    End Sub
+ 
+
+    'Search
+
+    Public Sub SearchS()
+
+        Dim mr As New Obligation
+        Dim ds As DataSet = mr.AdvanceSearching(Me.Search.Text, Me.ddlFilter.SelectedItem.Text, Me.ddlyear.SelectedItem.Text, Office.Text.ToString.Trim())
+        GridView1.DataSource = ds.Tables(0)
+        GridView1.DataBind()
+
+    End Sub
+
+     
+
+    ' SUM TOTAL
+
+    Protected Sub GVT_RowDataBound(sender As Object, e As System.Web.UI.WebControls.GridViewRowEventArgs) Handles GVT.RowDataBound
+        If e.Row.RowType = DataControlRowType.DataRow Then
+            If e.Row.Cells(0).Text = "PS" Then
+                CType(e.Row.FindControl("lblexpclass"), Label).ForeColor = Color.Green
+                CType(e.Row.FindControl("lblexpclass"), Label).Font.Bold = True
+            ElseIf e.Row.Cells(0).Text = "MOOE" Then
+                CType(e.Row.FindControl("lblexpclass"), Label).ForeColor = Color.Blue
+                CType(e.Row.FindControl("lblexpclass"), Label).Font.Bold = True
+            ElseIf e.Row.Cells(0).Text = "CO" Then
+                CType(e.Row.FindControl("lblexpclass"), Label).ForeColor = Color.Red
+                CType(e.Row.FindControl("lblexpclass"), Label).Font.Bold = True
+            ElseIf e.Row.Cells(0).Text = "SUM" Then
+                CType(e.Row.FindControl("lblexpclass"), Label).ForeColor = Color.Black
+                CType(e.Row.FindControl("lblexpclass"), Label).Text = "Total:"
+
+            End If
+        End If
+    End Sub
+    Public Sub TOTALZ()
+
+        Dim rm As New Obligation
+        Dim ds As DataSet = rm.SumEXP(Office.Text.ToString.Trim(), System.DateTime.Now.Year)
+        GVT.DataSource = ds.Tables(0)
+        GVT.DataBind()
+
+    End Sub
+
+
+
+    Protected Sub btnSearch_Click(sender As Object, e As EventArgs) Handles btnSearch.Click
+        Me.SearchS()
+    End Sub
+
+     
+ 
+
+
+
+    Public Overrides Sub VerifyRenderingInServerForm(control As Control)
+
+    End Sub
+
+   
+    Protected Sub Page_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
+         
+    End Sub
+
+
+  
+
+
+    Protected Sub ddlyear_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlyear.SelectedIndexChanged
+          SearchS()
+    End Sub
+
+    Protected Sub ddlFilter_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ddlFilter.SelectedIndexChanged
+         SearchS()
+ 
+    End Sub
+
+     
+    Private Sub MessageBox(ByVal msg As String)
+
+        Dim sb As New StringBuilder()
+        sb.Append("alert('")
+        sb.Append(msg.Replace(vbLf, "\n").Replace(vbCr, "").Replace("'", "\'"))
+        sb.Append("');")
+        ScriptManager.RegisterStartupScript(Me.Page, Me.[GetType](), "showalert", sb.ToString(), True)
+
+    End Sub
+
+    
+End Class
+
+
+'''' Multiple Accounts Different Expense Class or 1 Expense Class per Multiple Accounts 

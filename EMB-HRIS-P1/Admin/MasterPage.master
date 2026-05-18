@@ -1,0 +1,254 @@
+﻿<%@ Master Language="VB" CodeFile="MasterPage.master.vb" Inherits="Admin_MasterPage" %>
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>EMB-PASS</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <script src="../plugins/jQuery/jQuery-2.1.4.min.js"></script>
+
+    <link type="text/css" href="../dist/css/jquery-ui.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="../dist/css/BSTemp.min.css" />
+    <link rel="stylesheet" href="../dist/css/skins/_all-skins.min.css" />
+
+
+    <link href="../bootstrap/Pager.css" rel="stylesheet" />
+    <link href="../plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="../plugins/DateJs/CalendarAjaxVersion.css" rel="stylesheet" />
+    <link href="../bootstrap/loading.css" rel="stylesheet" />
+    <link href="../plugins/iCheck/all.css" rel="stylesheet" />
+    <link href="../bootstrap/Pager.css" rel="stylesheet" />
+
+
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body class="hold-transition skin-black  sidebar-mini">
+    <form id="form1" runat="server">
+        <asp:ScriptManager runat="server"></asp:ScriptManager>
+
+        <div class="wrapper">
+            <header class="main-header">
+
+                <a href="#" class="logo">
+                    <span class="logo-mini"><b>E</b>MB</span>
+                    <span class="logo-lg"><b>EMB</b> - PASS </span>
+                </a>
+
+                <nav class="navbar navbar-static-top" role="navigation">
+
+                    <a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button">
+                        <span class="sr-only">Toggle navigation</span>
+                    </a>
+
+                    <div class="navbar-custom-menu">
+                        <ul class="nav navbar-nav">
+
+                            <li class="dropdown user user-menu">
+                                <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                    <span style="color: red"><i class="fa fa-user"></i>&nbsp;&nbsp; Super Admin Account:</span> &nbsp;&nbsp;
+                                            <span class="hidden-xs">
+                                          <asp:Label ID="Username" runat="server" Text="Label"></asp:Label>
+                                          <asp:Label ID="UserId" Visible="false" runat="server" Text="Label"></asp:Label>
+
+                                      </span>
+                                </a>
+                                <ul class="dropdown-menu">
+
+                                    <li class="user-header">
+                                        <asp:Image ID="Image1" class="img-circle" runat="server" />
+                                        <p>
+                                            <asp:Label ID="Username1" ForeColor="White" runat="server" Text="Label"></asp:Label>
+                                            <br />
+                                        </p>
+
+                                    </li>
+
+                                    <li class="user-body">
+                                        <div>
+                                            <a href="#"><i class="fa fa-user"></i>&nbsp;<asp:Label ID="FullName" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+                                        <div>
+                                            <a href="#"><i class="fa fa-credit-card"></i>&nbsp;<asp:Label ID="IdNumber" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+                                        <div>
+                                            <a href="#"><i class="fa  fa-black-tie"></i>&nbsp;<asp:Label ID="Position" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+                                        <div>
+                                            <a href="#"><i class="fa  fa-building"></i>&nbsp;<asp:Label ID="Office" runat="server" Text="None"></asp:Label></a>
+                                        </div>
+
+                                    </li>
+                                    <li class="user-footer">
+
+                                        <div class="pull-right">
+                                            <asp:LoginStatus ID="HeadLoginStatus" ForeColor="White" Font-Underline="false" CssClass="btn btn-flat btn-primary" runat="server" LogoutAction="Redirect" LogoutText="Sign-Out" LogoutPageUrl="~/Accounts/Login.aspx" />
+                                        </div>
+                                    </li>
+                                    
+                                </ul>
+                            </li>
+                              <li>
+                    <a href="#" data-toggle="control-sidebar"><i class="fa fa-globe"></i></a>
+                  </li>
+
+                        </ul>
+                    </div>
+
+                </nav>
+            </header>
+
+
+            <aside class="main-sidebar">
+                <section class="sidebar">
+
+                    <ul class="sidebar-menu">
+                        <li class="header">MAIN NAVIGATION</li>
+                        <li class="active treeview">
+                          <a href="#">
+                            <i class="fa fa-dashboard"></i> <span>Dashboard</span> <i class="fa fa-angle-left pull-right"></i>
+                          </a>
+                          <ul class="treeview-menu">
+                            <li ><a href="ManPower.aspx"><i class="fa fa-users"></i> Man Power</a></li>
+                            <li><a href="InfoGraph.aspx"><i class="fa fa-area-chart"></i> Info Graphics</a></li>
+                            <li><a href="Statistics.aspx"><i class="fa fa-table"></i> Statistics</a></li>
+                            <li><a href="Dotx.aspx"><i class="fa fa-paper-plane"></i> Dotx</a></li>
+                            <li><a href="InfoGraph.aspx"><i class="fa fa-shopping-cart"></i> Property Inventory</a></li>
+                                <li><a href="FeedBacks.aspx"><i class="fa fa-pencil"></i> Feed Backs</a></li>
+                          </ul>
+                        </li>
+                    
+                        <li class="treeview ">
+                            <asp:HyperLink ID="hlEmployee" NavigateUrl="~/Admin/Home.aspx" runat="server"> 
+                             <i class="fa fa-users"></i>
+                                <span> User Management</span>  
+                            </asp:HyperLink>
+                        </li>
+
+                        
+                          <li class="treeview ">
+                            <asp:HyperLink ID="hlContact" NavigateUrl="~/Admin/Contact.aspx" runat="server"> 
+                             <i class="fa fa-mobile"></i>
+                                <span> Contact Management</span>  
+                            </asp:HyperLink>
+                        </li>
+                        <li class="treeview ">
+                            <asp:HyperLink ID="hlRecords" NavigateUrl="~/Admin/Records.aspx" runat="server"> 
+                             <i class="fa  fa-file-text-o"></i>
+                                <span> Records</span>  
+                            </asp:HyperLink>
+                        </li>
+                        
+                      
+                        <li class="treeview ">
+                            <asp:HyperLink ID="HlReport" NavigateUrl="~/Admin/Report.aspx" runat="server"> 
+                             <i class="fa  fa-file-text-o"></i>
+                                <span> Reports</span>  
+                            </asp:HyperLink>
+                        </li>
+ 
+                        <li class="treeview ">
+                            <asp:HyperLink ID="HLChanges" NavigateUrl="~/Admin/LogChange.aspx" runat="server"> 
+                             <i class="fa fa-refresh"></i>
+                                <span> Change Logs</span>  
+                            </asp:HyperLink>
+                        </li>
+                    </ul>
+
+
+                </section>
+
+            </aside>
+
+
+            <%-- /Sidebar --%>
+            <div class="content-wrapper">
+
+                <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                </asp:ContentPlaceHolder>
+
+            </div>
+      
+         
+               <footer class="main-footer">
+                <div class="container">
+                    <div class="pull-right hidden-xs">
+                        Developed by EMB-SISMS 
+                    </div>
+                    <strong>Environment Management Bureau - Planning and Administrative Support System</strong>
+                </div>
+            </footer>
+
+
+
+
+            
+       <aside class="control-sidebar control-sidebar-light">
+
+       <div class=" content">
+              
+        <div class="tab-pane" >
+            <h3 class="control-sidebar-heading"><i class="fa fa-globe "></i> Application </h3>
+             
+              <ul class="control-sidebar-menu">
+                  
+              <li>
+                 <asp:LinkButton ID="btnNewPDS" runat="server"> 
+                  <i class="menu-icon fa fa-user  bg-blue"></i>
+                  <div class="menu-info">
+                    <h3 class="control-sidebar-subheading">Personal Profiling</h3> 
+                  </div>
+                </asp:LinkButton>
+              </li>
+                    <li>
+                 <asp:LinkButton ID="btnDotx" runat="server"> 
+                  <i class="menu-icon fa fa-paper-plane  bg-blue"></i>
+                  <div class="menu-info">
+                    <h3 class="control-sidebar-subheading">Document Tracking</h3> 
+                  </div>
+                </asp:LinkButton>
+              </li>
+              <li>
+                <asp:LinkButton ID="btnMR" runat="server"> 
+                  <i class="menu-icon fa fa-shopping-cart bg-blue"></i>
+                  <div class="menu-info">
+                    <h3 class="control-sidebar-subheading">Property Inventory</h3> 
+                  </div>
+               </asp:LinkButton>
+              </li>
+                   <li>
+              <asp:LinkButton ID="btnMisc" runat="server">
+                  <i class="menu-icon fa fa-file-text-o bg-blue"></i>
+                  <div class="menu-info">
+                    <h3 class="control-sidebar-subheading">Misc Forms</h3> 
+                  </div>
+               </asp:LinkButton>
+              </li>
+            </ul>
+           
+          </div>
+             
+             
+  
+
+       </div>
+         
+       </aside> 
+      <div class="control-sidebar-bg"></div>
+
+
+          </div>
+        <asp:HiddenField ID="AccessLevel" runat="server" />
+
+        <script src="../bootstrap/js/bootstrap.min.js"></script>
+        <script src="../dist/js/app.min.js"></script>
+        <script src="../dist/js/pages/dashboard.js"></script>
+        <script src="../dist/js/demo.js"></script>
+        <script src="../plugins/iCheck/icheck.min.js"></script>
+     
+    </form>
+</body>
+</html>

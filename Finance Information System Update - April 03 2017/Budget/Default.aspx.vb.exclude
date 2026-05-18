@@ -1,0 +1,78 @@
+﻿Imports System.Data
+Imports System.Data.OleDb
+Imports System.IO
+Imports System.Configuration
+
+
+Partial Class Budget_Default
+    Inherits System.Web.UI.Page
+
+    Protected Sub btnUpload_Click(ByVal sender As Object, ByVal e As System.EventArgs)
+        If FileUpload1.HasFile Then
+            Dim FileName As String = Path.GetFileName(FileUpload1.PostedFile.FileName)
+            'Dim Extension As String = Path.GetExtension(FileUpload1.PostedFile.FileName)
+            Dim FolderPath As String = ConfigurationManager.AppSettings("FolderPath")
+
+            Dim FilePath As String = Server.MapPath(FolderPath + FileName)
+            FileUpload1.SaveAs(FilePath)
+
+            Dim al As New AllocationBudget
+            al.ImportGridView(FilePath, ".xlsx", "Yes")
+
+            GridView1.Caption = Path.GetFileName(FilePath)
+            GridView1.DataSource = al.dt
+            GridView1.DataBind()
+
+            '   Import_To_Grid(FilePath, Extension, "Yes")
+        End If
+    End Sub
+     
+     
+
+    Protected Sub PageIndexChanging(ByVal sender As Object, ByVal e As GridViewPageEventArgs)
+        Dim FolderPath As String = ConfigurationManager.AppSettings("FolderPath")
+        Dim FileName As String = GridView1.Caption
+        Dim Extension As String = Path.GetExtension(FileName)
+        Dim FilePath As String = Server.MapPath(FolderPath + FileName)
+
+
+        Dim al As New AllocationBudget
+        al.ImportGridView(FilePath, ".xlsx", "Yes")
+
+        GridView1.PageIndex = e.NewPageIndex
+        GridView1.DataBind()
+    End Sub
+
+
+    'Protected Sub btnUpload_Click(sender As Object, e As EventArgs) Handles btnUpload.Click
+
+
+    '    If FileUpload1.HasFile Then
+
+    '        Dim FileName As String = Path.GetFileName(FileUpload1.PostedFile.FileName)
+    '        Dim Extension As String = Path.GetExtension(FileUpload1.PostedFile.FileName)
+    '        Dim FolderPath As String = ConfigurationManager.AppSettings("FolderPath")
+
+    '        Dim FilePath As String = Server.MapPath(FolderPath + FileName)
+    '        FileUpload1.SaveAs(FilePath)
+
+    '        Dim upl As New AllocationBudget
+    '        upl.ImportGridView(FilePath, ".xlsx", "Yes")
+
+    '        Dim dt As New DataTable
+
+    '        GridView1.Caption = Path.GetFileName(FilePath)
+    '        GridView1.DataSource = dt
+    '        GridView1.DataBind()
+
+
+    '    End If
+
+
+    'End Sub
+
+     
+    
+
+
+End Class

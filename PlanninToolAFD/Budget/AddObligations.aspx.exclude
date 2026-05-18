@@ -1,0 +1,478 @@
+﻿<%@ Page Title="" Language="VB" MasterPageFile="~/Budget/Site.master" AutoEventWireup="false" debug="true" CodeFile="AddObligations.aspx.vb" Inherits="Budget_AddObligations" %>
+<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
+<%@ Register Assembly="CKEditor.NET" Namespace="CKEditor.NET" TagPrefix="CKEditor" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+     <script src="../plugins/ckeditor/ckeditor.js"></script>
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+
+      <%-- Contents--%>
+     <section class="content">
+          <section class="content-header">
+                    <h1> <i class="fa fa-copy"></i> Add New obligation  </h1>
+
+           <ol class="breadcrumb">
+            <li><a href="Obligations.aspx"><i class="fa fa-clone"></i> Obligations</a></li>
+             <li class="active">Add New obligation</li>
+          </ol>
+           </section>
+
+         <%-- Body  --%>
+
+         <asp:Literal ID="lt1" runat="server"></asp:Literal>
+            <section class="content">
+
+           <div class="row">
+             <div class="col-lg-12">
+              <div class="box">
+               <div class="box-header with-border"> 
+                   <div class="breadcrumb">
+                       <div class="pull-right" ><a href="AddUacs.aspx" target="_blank" ><i class="fa fa-info" ></i> Click to View UACS code</a> </div>
+                 <i class="fa fa-question-circle"></i>  Add New Obligation page, when you're about to add obligations with multiple accounts proceed to next tab.
+                </div>
+             <ul class="nav nav-tabs">
+                <li class="active"><a data-toggle="tab" href="#First"><b>Obligation</b></a></li>
+                <li><a data-toggle="tab" href="#Second"><b>Multiple Expenses</b></a></li>
+                
+            </ul>
+            <div class="tab-content">
+
+                <%-- Obligation --%>
+
+                <div id="First" class="tab-pane fade in active">
+                 
+                  
+        
+        <asp:Label ID="Label2" runat="server" CssClass="hide" Text=""></asp:Label>
+        <asp:HiddenField ID="ET" runat="server" />
+        <%-- New Guid --%>
+        <asp:Label ID="lblShowFinancial" CssClass="hide" runat="server" Text=""></asp:Label>
+   
+        <asp:UpdatePanel ID="UPD2" runat="server">
+            <ContentTemplate>
+
+               
+                <div class="col-lg-12" >
+                <div class="body" style="height: 100%">
+                    <br />
+                    <table >
+                        <tr>
+                            <td>
+                                <strong>Expense Class:</strong>
+                            </td>
+                            <td>
+                                <asp:DropDownList ID="ddlet" Width="100px" AutoPostBack="true" CssClass="form-control" runat="server" Height="31px">
+                                    <asp:ListItem> </asp:ListItem>
+                                    <asp:ListItem>MOOE</asp:ListItem>
+                                    <asp:ListItem>CO</asp:ListItem>
+                                    <asp:ListItem>PS</asp:ListItem>
+                                    <asp:ListItem>NCE</asp:ListItem>
+                                    <asp:ListItem>DC</asp:ListItem>
+                                    <asp:ListItem>FE</asp:ListItem>
+                                </asp:DropDownList>
+                            </td>
+                            <td></td>
+
+                        </tr>
+                    </table>
+
+                </div>
+                    </div> 
+                <asp:RequiredFieldValidator ID="RequiredFieldValidator6" CssClass="Validators" Display="Dynamic" ControlToValidate="ddlet" ForeColor="Red" runat="server" ErrorMessage="**Expense Class."></asp:RequiredFieldValidator>
+                <asp:Label ID="lblget" ForeColor="Green" CssClass="hide" runat="server" Text="Label"></asp:Label>
+                &nbsp;&nbsp;&nbsp;&nbsp;
+            
+                <div class="Aimy">
+            <table cellspacing="0" width="100%" class="activity">
+                <tr style="text-align: left;">
+                    <td style="text-align: left; padding: 5px;"><span class="auto-style3">Obligation Date </span>&nbsp;
+               
+                        <asp:TextBox ID="OD" runat="server" placeholder="Click to open calendar" CssClass="form-control" Style="text-align: left;" Width="99%"></asp:TextBox>
+                        <asp:CalendarExtender ID="CalendarExtender1" PopupButtonID="OD" runat="server" TargetControlID="OD" Format="MMM dd, yyyy">
+                        </asp:CalendarExtender>
+                        <asp:RequiredFieldValidator ID="RequiredFieldValidator1" CssClass="Validators" Display="Dynamic" ControlToValidate="OD" ForeColor="Red" runat="server" ErrorMessage="Specify the date."></asp:RequiredFieldValidator>
+                    </td>
+                    <td   colspan="2" style="text-align: left; padding: 5px;">Obligation CN<br />
+                        <asp:TextBox ID="CN" runat="server" CssClass="form-control" placeholder="Control number here" Style="text-align: left;" Width="99%"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="RequiredFieldValidator2" CssClass="Validators" Display="Dynamic" ControlToValidate="CN" runat="server" ForeColor="Red"
+                            ErrorMessage="Control number *."></asp:RequiredFieldValidator>
+                    </td>
+                    <td   style="text-align: left; padding: 5px;">Amount
+                                         <br />
+                        <asp:TextBox ID="A" runat="server" onkeypress="return num(event);" ondrop="return false;" CssClass="form-control" onkeyup="javascript:this.value=Mask(this.value);" placeholder="0.00" Style="text-align: left;" Width="99%"></asp:TextBox>
+
+
+                    </td>
+                    <td   style="text-align: left; padding: 5px;">Source of Funds
+                                         <asp:DropDownList ID="SoF" runat="server" CssClass="form-control">
+                                             
+                                         </asp:DropDownList>
+                        <asp:RequiredFieldValidator ID="RequiredFieldValidator4" CssClass="Validators"
+                            Display="Dynamic" ControlToValidate="SoF" runat="server" ForeColor="Red"
+                            ErrorMessage="Select a fund*."></asp:RequiredFieldValidator>
+                    </td>
+                </tr>
+                <tr style="text-align: left;">
+                    <td colspan="2" style="text-align: left; padding: 5px;" >Expenditure &nbsp;<asp:DropDownList ID="EXP" runat="server" CssClass="form-control">
+                    </asp:DropDownList>
+                    </td>
+                    <td colspan="3" style="text-align: left; padding: 5px;" >
+                        <strong>
+                            <asp:Label ID="lblet" runat="server" Text=""></asp:Label></strong> Expense Type<asp:DropDownList ID="AT" runat="server" CssClass="form-control">
+                            </asp:DropDownList>
+                    </td>
+                </tr>
+                <tr>
+                    <td   colspan="4" style="text-align: left; padding: 5px;">Payee<asp:TextBox ID="PY" runat="server" CssClass="form-control" placeholder="Example: James Bondoc, Yvette Deleon" Style="text-align: left;" Width="770px"></asp:TextBox>
+                        <asp:RequiredFieldValidator ID="RequiredFieldValidator5" CssClass="Validators"
+                            Display="Dynamic" ControlToValidate="PY" runat="server" ForeColor="Red"
+                            ErrorMessage="Name of Payee is required."></asp:RequiredFieldValidator>
+                    </td>
+                    <td   style="text-align: left; padding: 5px;">Responsibility Center
+                                         <asp:DropDownList ID="RC" runat="server" class="form-control">
+                                             <asp:ListItem></asp:ListItem>
+                                         </asp:DropDownList>
+                    </td>
+                </tr>
+                <tr>
+                     <td  colspan="10" style="text-align: left; padding: 5px;">  
+                
+                    Particulars 
+                      <CKEditor:CKEditorControl ID="txtParticular" BasePath="/ckeditor/" runat="server" Width="100%" Height="90" Toolbar="Basic"
+                      ToolbarBasic="|Bold|Italic|Underline|Strike|-|NumberedList|BulletedList|Outdent|Indent|-|JustifyLeft|JustifyCenter|JustifyRight|JustifyBlock||Link|Unlink|-|TextColor|-|Undo|Redo|Cut|Copy|Paste|PasteText|PasteFromWord|/|Find|Replace|SelectAll|-|Image|Table|HorizontalRule|SpecialChar|-|Format|" ></CKEditor:CKEditorControl>
+                            <asp:RequiredFieldValidator ID="RequiredFieldValidator10" CssClass="Validators"
+                            Display="Dynamic" ControlToValidate="txtParticular" runat="server" ForeColor="Red"
+                            ErrorMessage="Particulars is required."></asp:RequiredFieldValidator>
+                      
+                    </td>
+                </tr>
+            </table>
+          
+            <asp:Panel ID="PanelPR" runat="server">
+                <hr />
+                <b>&nbsp;PR Section if available. (..optional..)</b>
+                <table width="80%">
+                    <tr style="text-align: left;">
+                        <td   style="text-align: left; padding: 5px;">PR Date&nbsp;&nbsp;&nbsp;<small><asp:Label ID="Label1" ForeColor="Gray" runat="server" Text="*optional"></asp:Label></small><br />
+                            <asp:TextBox ID="PRD11" runat="server" CssClass="form-control" Style="text-align: left;" Width="99%" TextMode="Date"></asp:TextBox>
+                        </td>
+                        <td style="text-align: left; padding: 5px;"><span class="auto-style3">PR Control Number&nbsp;&nbsp;&nbsp;<small><asp:Label ID="Label3" ForeColor="Gray" runat="server" Text="*optional"></asp:Label></small></span>&nbsp;<asp:TextBox ID="PRCN11" runat="server" CssClass="form-control" placeholder="Purchase Requst Control Number" Style="text-align: left;" Width="99%"></asp:TextBox>
+                        </td>
+                        <td   style="text-align: left; padding: 5px;">ABCAmount&nbsp;&nbsp;&nbsp;<small><asp:Label ID="Label4" ForeColor="Gray" runat="server" Text="*optional"></asp:Label></small>
+                            <br />
+                            <asp:TextBox ID="PRABC11" runat="server" CssClass="form-control" onkeyup="javascript:this.value=Mask(this.value);" placeholder="0.00" Style="text-align: left;" Width="99%"></asp:TextBox>
+                        </td>
+                    </tr>
+                </table>
+            </asp:Panel>
+            <hr />
+            <div style="padding: 10px; text-align: center;">
+                <asp:Button ID="btnSave" runat="server" Width="150px" CausesValidation="true" class="btn btn-flat btn-primary " Text="Save" />
+                &nbsp;<asp:Button ID="btnClear" runat="server" CausesValidation="false" class="btn btn-flat btn-primary " Text="Clear" Width="150px" />
+                &nbsp;
+            </div>
+        </div>
+
+            </ContentTemplate>
+            <Triggers>
+                <asp:PostBackTrigger ControlID="btnSave" />
+            </Triggers>
+        </asp:UpdatePanel>
+                </div> 
+
+                <%-- / Obligation --%>
+
+
+
+
+
+                <%-- Multiple Expense --%>
+
+                <div id="Second" class="tab-pane fade">
+                       
+         <asp:HiddenField ID="HiddenField1" runat="server" />
+        <%-- New Guid --%>
+        <asp:Label ID="lblNewGUID" CssClass="hide" runat="server" Text=""></asp:Label>
+      
+        <div class="col-lg-12" >
+       <div id="menu21">
+           
+           <hr />
+            <ul class="nav nav-tabs">
+                <li class="active"><a data-toggle="tab" href="#Div1"><b>Obligation</b></a></li>
+                <li><a data-toggle="tab" href="#Div2"><b>Multiple Expenses</b></a></li>
+                <li><a data-toggle="tab" href="#Div3"><b>Multiple PR</b></a></li>
+            </ul>
+            <div class="tab-content">
+
+                <%-- Obligation --%>
+
+                <div id="Div1" class="tab-pane fade in active">
+                    <br />
+                    <div class="col-lg-12" >
+                    <asp:UpdatePanel ID="Update1" runat="server">
+                        <ContentTemplate>
+                             <div style="overflow: scroll; overflow-x:hidden; overflow-y:hidden; height: 300px;">
+                            <table cellspacing="0" class="activity" width="100%">
+                                <tr style="text-align: left;">
+                                    <td style="text-align: left; padding: 5px;"><span class="auto-style3"><b>Obligation Date</b> </span>&nbsp;
+                                         <asp:TextBox ID="txtOD" runat="server" placeholder="Click to open calendar" CssClass="form-control" Style="text-align: left;" Width="99%"></asp:TextBox>
+                                        <asp:CalendarExtender ID="Calendar1" PopupButtonID="txtOD" runat="server" TargetControlID="txtOD" Format="MMM dd, yyyy">
+                                        </asp:CalendarExtender>
+                                        <asp:RequiredFieldValidator ID="RequiredFieldValidator3" ValidationGroup="LI" CssClass="Validators" Display="Dynamic" ControlToValidate="txtOD" ForeColor="Red" runat="server" ErrorMessage="Specify the date."></asp:RequiredFieldValidator>
+                                    </td>
+                                    <td   colspan="2" style="text-align: left; padding: 5px;">Obligation CN<br />
+                                        <asp:TextBox ID="txtCN" runat="server" CssClass="form-control" placeholder="Control number here" Style="text-align: left;" Width="99%"></asp:TextBox>
+                                        <asp:RequiredFieldValidator ID="RequiredFieldValidator7" ValidationGroup="LI" CssClass="Validators" Display="Dynamic" ControlToValidate="txtCN" runat="server" ForeColor="Red" ErrorMessage="Control number *."></asp:RequiredFieldValidator>
+                                    </td>
+                                    <td   style="text-align: left; padding: 5px;">Source of Funds
+                                      <asp:DropDownList ID="ddlSF" runat="server" CssClass="form-control">
+                                              
+                             </asp:DropDownList>
+                                        <asp:RequiredFieldValidator ID="RequiredFieldValidator8" CssClass="Validators" Display="Dynamic" ValidationGroup="LI" ControlToValidate="ddlSF" runat="server" ForeColor="Red" ErrorMessage="Select a fund*."></asp:RequiredFieldValidator>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td  colspan="4" style="text-align: left; padding: 5px;">Payee<asp:TextBox ID="txtPy" runat="server" CssClass="form-control" placeholder="Example: James Bondoc, Yvette Deleon" Style="text-align: left;" ></asp:TextBox>
+                                        <asp:RequiredFieldValidator ID="RequiredFieldValidator9" CssClass="Validators" Display="Dynamic" ValidationGroup="LI" ControlToValidate="txtPy" runat="server" ForeColor="Red" ErrorMessage="Name of Payee is required."></asp:RequiredFieldValidator>
+                                    </td>
+                                     <td   style="text-align: left; padding: 5px;">
+                                         Payee Responsibility Center
+                                           <asp:DropDownList ID="ddlRCMain" runat="server" class="form-control">
+                                                <asp:ListItem></asp:ListItem>
+                                            </asp:DropDownList>
+                                        <asp:RequiredFieldValidator ID="RequiredFieldValidator12" CssClass="Validators" Display="Dynamic" ValidationGroup="LI" ControlToValidate="txtPy" runat="server" ForeColor="Red" ErrorMessage="Name of Payee is required."></asp:RequiredFieldValidator>
+                                    </td>
+                                    
+
+                                </tr>
+                                <tr>
+                                     <td  colspan="10" style="text-align: left; padding: 5px;">
+                                         Particulars<br /><CKEditor:CKEditorControl ID="txtParticulars2" BasePath="/ckeditor/" runat="server" Width="100%" Height="90" Toolbar="Basic"
+                      ToolbarBasic="|Bold|Italic|Underline|Strike|-|NumberedList|BulletedList|Outdent|Indent|-|JustifyLeft|JustifyCenter|JustifyRight|JustifyBlock||Link|Unlink|-|TextColor|-|Undo|Redo|Cut|Copy|Paste|PasteText|PasteFromWord|/|Find|Replace|SelectAll|-|Image|Table|HorizontalRule|SpecialChar|-|Format|" ></CKEditor:CKEditorControl>
+                                     <asp:RequiredFieldValidator ID="RequiredFieldValidator11" CssClass="Validators" Display="Dynamic" ValidationGroup="txtParticulars2" ControlToValidate="txtPy" runat="server" ForeColor="Red" ErrorMessage="Particulars is required."></asp:RequiredFieldValidator>
+
+                                     </td> 
+                                </tr>
+                            </table>
+                         
+                            <br />
+                                  <br />
+                                  <br />
+                                 </div> 
+                        </ContentTemplate>
+                        <Triggers>
+                            <asp:PostBackTrigger ControlID="btnSavez" />
+                        </Triggers>
+                    </asp:UpdatePanel>
+                    </div>
+                </div>
+
+                <%-- / Obligation --%>
+
+               
+                 <%-- Multiple Obligation --%>
+
+                <div id="Div2" class="tab-pane fade">
+
+                <div class="col-lg-12" >
+              <asp:UpdatePanel ID="upd1stmultiple" runat="server">
+                        <ContentTemplate>
+
+                      <div class="body">
+                                     
+                                <table width="99%">
+                                    <tr>
+                                        <td colspan="10">
+                                          <asp:DropDownList ID="ddlet2" Width="100px" AutoPostBack="true" CssClass="form-control" runat="server" Height="31px">
+                                            <asp:ListItem> </asp:ListItem>
+                                            <asp:ListItem>MOOE</asp:ListItem>
+                                            <asp:ListItem>CO</asp:ListItem>
+                                            <asp:ListItem>PS</asp:ListItem>
+                                            <asp:ListItem>NCE</asp:ListItem>
+                                            <asp:ListItem>DC</asp:ListItem>
+                                            <asp:ListItem>FE</asp:ListItem>
+                                         </asp:DropDownList>
+                                        </td>
+                                        <td   style="text-align: left; padding: 5px;"> 
+                                            <asp:DropDownList ID="ddlRC" runat="server" class="form-control">
+                                                <asp:ListItem></asp:ListItem>
+                                            </asp:DropDownList>
+                                         </td>
+                                        <td>
+                                            <asp:DropDownList ID="PPA1" CssClass="form-control" Width="99%" runat="server"></asp:DropDownList></td>
+                                        <td>
+                                            <asp:DropDownList ID="AT2" CssClass="form-control" Width="99%" runat="server"></asp:DropDownList></td>
+                                        <td>
+                                            <asp:TextBox ID="amount" CssClass="form-control" onkeyup="javascript:this.value=Mask(this.value);" placeholder="Account" Width="99%" runat="server"></asp:TextBox></td>
+                                        <td>
+                                            <asp:Button ID="advance" CausesValidation="false" Data-toggle="tooltip" title="Add Button for Multiple Expenses" runat="server" Text="+" UseSubmitBehavior="false" OnClientClick="this.disabled='true'; this.value='Please wait...';" CssClass="btn btn-flat btn-primary" /></td>
+                                    </tr>
+                                </table>
+                               <label style="color: black">TOTAL PHP:</label>&nbsp;&nbsp;<asp:Label ID="Totalss" ForeColor="Red" runat="server"></asp:Label>
+
+                                <div style="overflow: scroll; overflow-x:hidden;  height: 250px;">
+                                    <asp:GridView ID="GV3" PageSize="20 " Width="100%"     CssClass="table-bordered table-hover table" DataKeyNames="id" AutoGenerateColumns="false"   runat="server">
+                                        <Columns>
+                                            <asp:BoundField DataField="id" SortExpression="GUIDs" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                                <HeaderStyle CssClass="hide"></HeaderStyle>
+                                                <ItemStyle CssClass="hide"></ItemStyle>
+                                            </asp:BoundField>
+                                            <asp:TemplateField HeaderText="Class">
+                                                <ItemTemplate>
+                                                    &nbsp;  <asp:Label ID="lbltype" runat="server" Text='<%#Eval("Type")%> '></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                             <asp:TemplateField HeaderText="Respinsibility Center">
+                                                <ItemTemplate>
+                                                    &nbsp;  <asp:Label ID="lblrcenter" runat="server" Text='<%#Eval("RCenter")%> '></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Expense">
+                                                <ItemTemplate>
+                                                    &nbsp; <asp:Label ID="lblappro" runat="server" Text='<%#Eval("Appropriation")%> '></asp:Label>
+                                                     <asp:Label ID="lblapprocode" CssClass="hidden" runat="server" Text='<%#Eval("Account")%> '></asp:Label>
+                                                 </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Account Code">
+                                                <ItemTemplate>
+                                                    &nbsp; <asp:Label ID="lblexpense" runat="server" Text='<%#Eval("ExpenseType")%> '></asp:Label>
+                                                      <asp:Label ID="lblexpensecode" CssClass="hidden"  runat="server" Text='<%#Eval("Code")%> '></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Amount">
+                                                <ItemTemplate>
+                                                    &nbsp; <asp:Label ID="lblamount" runat="server" Text='<%#Eval("Amount", "{0:N}")%> '></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                           <asp:TemplateField HeaderText="Delete">
+                                                <ItemTemplate>
+                                                    <asp:LinkButton ID="btnDelete" CausesValidation="false"  CommandArgument='<%#Eval("id")%>' OnClick="btnDelete_Click" CssClass="btn btn-flat btn-danger btn-sm" runat="server"><i class="fa fa-trash" ></i></asp:LinkButton>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                        </Columns>
+                                        <HeaderStyle BackColor="#66a3ff" HorizontalAlign="Center" ForeColor="White" />
+                                    </asp:GridView>
+                                 </div>
+                                
+
+                            </div>
+
+                            <asp:Label ID="hiddenguid2" CssClass="hidden" runat="server" Text=""></asp:Label>
+                        </ContentTemplate>
+                        <Triggers>
+                            <asp:AsyncPostBackTrigger ControlID="advance" EventName="Click" />
+                        </Triggers>
+                    </asp:UpdatePanel> 
+            </div> 
+                </div>
+
+
+                <%--  / Multiple Obligation --%>
+
+               
+                
+                 <%-- Multiple PR --%>
+
+                <div id="Div3" class="tab-pane fade">
+                    <div class="col-lg-12" >
+                    <asp:UpdatePanel ID="Update3" runat="server">
+                        <ContentTemplate>
+
+                            <div class="body">
+                            
+                                <table width="99%">
+                                    <tr>  <td>
+                                            <asp:TextBox ID="txtPRDates" CssClass="form-control" placeholder="PR Dates" Width="99%" runat="server"></asp:TextBox>
+                                            <asp:CalendarExtender ID="CalendarExtender3" PopupButtonID="txtPRDates" runat="server" TargetControlID="txtPRDates" Format="MMM dd, yyyy">
+                                            </asp:CalendarExtender>
+                                        </td>
+                                        <td>
+                                            <asp:TextBox ID="txtPRCNs" CssClass="form-control" placeholder="PR Control Number" Width="99%" runat="server"></asp:TextBox></td>
+                                        <td>
+                                            <asp:TextBox ID="txtABCs" CssClass="form-control"  onkeyup="javascript:this.value=Mask(this.value);" placeholder="abc Amount" Width="99%" runat="server"></asp:TextBox></td>
+                                        <td>
+                                            <asp:Button ID="btnMultiplePR" CausesValidation="false" Data-toggle="tooltip" title="Add Button for Multiple PR" UseSubmitBehavior="false" OnClientClick="this.disabled='true'; this.value='Please wait...';" runat="server" CssClass="btn btn-flat btn-primary" Text="+" /></td>
+                                    </tr>
+                                </table>
+                                <br />
+                                <div style="overflow: scroll;  overflow-x:hidden; height: 250px;">
+                                    <asp:GridView ID="GVPRS" PageSize="20 " Width="100%" DataKeyNames="id"  OnRowDeleting="GVPRS_RowDeleting" CssClass="table-bordered table-hover table"  AutoGenerateColumns="false"  runat="server">
+                                        <Columns>
+                                            <asp:TemplateField HeaderText="PR Date">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblPRDate" runat="server" Text='<%#Eval("PRDate", "{0:MMM dd, yyyy}")%>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                             <asp:TemplateField HeaderText="PR Control Number">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblPRControl" runat="server" Text='<%#Eval("PRControl")%>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                              <asp:TemplateField HeaderText="ABC Amount">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblabcAmount" runat="server" Text='<%#Eval("abcAmount")%>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                  <asp:TemplateField HeaderText="Delete">
+                                   <ItemTemplate>
+                                      <asp:LinkButton ID="DelMPR" CommandName="Select" CausesValidation="false" CssClass="btn btn-flat btn-danger btn-sm" OnClick="DelMPRs_Click1" OnClientClick="this.value='Please wait...'; return confirm('This action will permanently delete the selected item. Do you want to continue?')"   CommandArgument='<%#Eval("id")%>' runat="server"><i class="fa fa-trash-o" ></i></asp:LinkButton>
+                                   </ItemTemplate>
+                                   </asp:TemplateField>
+                                        </Columns>
+                                        <HeaderStyle BackColor="#66a3ff" HorizontalAlign="Center" ForeColor="White" />
+                                    </asp:GridView>
+                                </div>
+                            </div>
+                         <asp:Label ID="hiddenguid1" CssClass="hidden" runat="server" Text=""></asp:Label>
+
+                        </ContentTemplate>
+                        <Triggers>
+                            <asp:AsyncPostBackTrigger ControlID="btnMultiplePR" EventName="Click" />
+                        </Triggers>
+                    </asp:UpdatePanel>
+
+                    </div>
+                </div>
+
+                <%-- /  Multiple PR --%>
+
+            </div>
+               <div style="padding: 10px; text-align: center;">
+                                <asp:LinkButton ID="btnSavez" Width="150px" CausesValidation="true" ValidationGroup="LI" UseSubmitBehavior="false" CssClass="btn btn-flat btn-primary" OnClientClick="showProgress3()" runat="server">Save</asp:LinkButton>
+                                <asp:LinkButton ID="btnClearz" Width="150px" CausesValidation="false" CssClass="btn btn-flat btn-primary" runat="server">Clear</asp:LinkButton>
+                </div>
+                  </div>
+                  </div>
+                </div>
+
+
+                <%-- / Multiple Expense --%>
+
+                </div> 
+        
+              </div>
+             </div>
+            </div>
+           </div>
+          </section>  
+
+         </section> 
+
+      <%--/ Contents--%>
+
+
+        <%-- Hidden Values --%>
+
+    <asp:Label ID="Name" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Office" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Email" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Unit" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Date" runat="server" Visible="false"></asp:Label>
+
+    <%--/ Hidden Values --%>  
+         <script src="../plugins/moneyMask.js"></script>
+        
+</asp:Content>
+

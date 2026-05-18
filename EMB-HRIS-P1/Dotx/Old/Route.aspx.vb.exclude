@@ -1,0 +1,354 @@
+﻿Imports System.Data
+Imports System.IO
+Imports System.Web.Services
+
+Partial Class Dotx_Route
+    Inherits System.Web.UI.Page
+
+
+    <WebMethod(EnableSession:=True)>
+    Public Shared Function GetCapturedImage() As String
+        Dim url As String = HttpContext.Current.Session("CapturedImage").ToString()
+        HttpContext.Current.Session("CapturedImage") = Nothing
+        Return url
+    End Function
+
+
+    Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+
+        MultiView1.ActiveViewIndex = 0
+
+        If Not Page.IsPostBack Then
+
+            CaptureImage()
+            LoadProfile()
+
+            GetOffice()
+            ApplicationAccess()
+
+
+            ' GV Files View State 
+
+            Dim dt As New DataTable()
+            dt.Columns.AddRange(New DataColumn(3) {New DataColumn("Guid"), New DataColumn("FileName"), New DataColumn("FileSize"), New DataColumn("FilePath")})
+            ViewState("GVDocument") = dt
+            Me.GVDocumentsView()
+
+
+            btnDocument.Visible = False
+            Officex.Visible = False
+            panel.Attributes.Add("class", "hidden")
+            upload.Attributes.Add("class", "hidden")
+
+
+        End If
+
+    End Sub
+
+    Protected Sub Search_TextChanged(sender As Object, e As EventArgs) Handles Search.TextChanged
+
+        If String.IsNullOrWhiteSpace(Search.Text) Then
+            ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "msModal();", True)
+            nothead.Attributes.Add("style", "background-color:#e74c3c")
+            lblMessages.Text = "<i class='fa fa-close'></i> Please type the Document Control Number"
+            lblMessages.ForeColor = System.Drawing.Color.Red
+        Else
+            DotxNumber.Text = Search.Text.Trim
+            Dim d As New Dotx
+            d = Dotx.ReadDocumentInformation(DotxNumber.Text.Trim)
+
+            If IsDBNull(DotxNumber.Text) Then
+                SSubject.Visible = False
+                ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "msModal();", True)
+                nothead.Attributes.Add("style", "background-color:#e74c3c")
+                lblMessages.Text = "<i class='fa fa-close'></i> Please put a valid control number."
+                lblMessages.ForeColor = System.Drawing.Color.Red
+
+            Else
+
+                Try
+                    GGuid.Text = d.Guid.ToString
+                    SSubject.Text = "<b>DOCUMENT INFORMATION</b> <br/> " + d.Subject + " - <span style='color:#2ecc71'> Recieved on " + d.DateRecieved.ToString("MMMM dd, yyyy") + " from " + d.Sender + "</span> "
+                    btnDocument.Visible = True
+                    Officex.Visible = True
+                    panel.Attributes.Add("class", "table-bordered table")
+                    upload.Attributes.Add("class", "")
+                    GVDocument.DataSource = Nothing
+                    GVDocument.DataBind()
+                Catch ex As Exception
+
+                End Try
+            End If
+        End If
+
+
+    End Sub
+
+    Protected Sub btnSearch_Click(sender As Object, e As EventArgs) Handles btnSearch.Click
+
+
+        If String.IsNullOrWhiteSpace(Search.Text) Then
+            ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "msModal();", True)
+            nothead.Attributes.Add("style", "background-color:#e74c3c")
+            lblMessages.Text = "<i class='fa fa-close'></i> Please type the Document Control Number"
+            lblMessages.ForeColor = System.Drawing.Color.Red
+
+
+
+        Else
+            DotxNumber.Text = Search.Text.Trim
+            Dim d As New Dotx
+            d = Dotx.ReadDocumentInformation(DotxNumber.Text.Trim)
+
+            If IsDBNull(DotxNumber.Text) Then
+                SSubject.Visible = False
+                ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "msModal();", True)
+                nothead.Attributes.Add("style", "background-color:#e74c3c")
+                lblMessages.Text = "<i class='fa fa-close'></i> Please put a valid control number."
+                lblMessages.ForeColor = System.Drawing.Color.Red
+            Else
+                Try
+                    GGuid.Text = d.Guid.ToString
+                    SSubject.Text = "<b>DOCUMENT INFORMATION</b> <br/> " + d.Subject + " - <span style='color:#2ecc71'> Recieved on " + d.DateRecieved + " from " + d.Sender + "</span> "
+                    btnDocument.Visible = True
+                    Officex.Visible = True
+                    panel.Attributes.Add("class", "table-bordered table")
+                    upload.Attributes.Add("class", "")
+                    GVDocument.DataSource = Nothing
+                    GVDocument.DataBind()
+                Catch ex As Exception
+
+                End Try
+
+            End If
+        End If
+
+    End Sub
+
+
+    Protected Sub Action_SelectedIndexChanged(sender As Object, e As EventArgs) Handles Action.SelectedIndexChanged
+
+        If String.IsNullOrEmpty(RRemarks.Text) Then
+            RRemarks.Text += Action.SelectedValue.ToString
+        Else
+            RRemarks.Text += " / " + Action.SelectedValue.ToString
+        End If
+    End Sub
+
+
+    Sub CaptureImage()
+
+        If Request.InputStream.Length > 0 Then
+            Using reader As New StreamReader(Request.InputStream)
+                Dim hexString As String = Server.UrlEncode(reader.ReadToEnd())
+                Dim Dates As String = DateTime.Now.ToString("dd-MM-yy hh-mm-ss")
+                Dim Path As String = String.Format("~/Dotx/Documents/{0}.png", Dates)
+
+                lblDirectory.Text = Path
+                imgCapture.ImageUrl = Path
+
+                File.WriteAllBytes(Server.MapPath(Path), Dotx.Hexes(hexString))
+                Session("CapturedImage") = ResolveUrl(Path)
+            End Using
+        End If
+
+    End Sub
+
+
+    Sub LoadProfile()
+        Try
+            hfName.Value = HttpContext.Current.User.Identity.Name.ToString()
+            hfGuid.Value = UserProfile.GetUserId(hfName.Value)
+            hfOffice.Value = UserProfile.GetOfficeCode(hfGuid.Value)
+        Catch ex As Exception
+        End Try
+    End Sub
+    Sub ApplicationAccess()
+
+        Try
+            Dim a As New AppAccess
+            hfRole.Value = a.Dotx '(0,1,2)
+            hfRole.Value = AppAccess.ApplicationAccess(hfGuid.Value, hfRole.Value)
+
+            If hfRole.Value = 0 Then
+                Response.Redirect("~/Portal/Home.aspx")
+            ElseIf hfRole.Value = 1 Then
+
+            End If
+
+        Catch ex As Exception
+
+        End Try
+
+    End Sub
+
+
+
+    Private Function UploadFile(ByVal fu As FileUpload) As String
+        Try
+            If String.IsNullOrEmpty(fu.FileName) Or Dotx.CheckFileType(Path.GetExtension(fu.FileName).ToString) = False Then
+
+            Else
+                System.Threading.Thread.Sleep(1000)
+                Dim r As System.IO.BinaryReader = New System.IO.BinaryReader(fu.PostedFile.InputStream)
+                Dim fileclass As String = String.Empty
+                Dim Buffer As New Byte
+                Buffer = r.ReadByte()
+                fileclass = Buffer.ToString
+
+                Buffer = r.ReadByte()
+                fileclass += Buffer.ToString
+
+                If fileclass <> "3780" Then
+                    Throw New Exception("The attachment should be in pdf with file size not larger than 5MB.")
+                End If
+
+                Dim sGUID As String = Guid.NewGuid.ToString
+                Dim sGUIDPath As String = "~/Dotx/Documents/" + Guid.NewGuid.ToString + "-" + fu.FileName
+                fu.SaveAs(MapPath(sGUIDPath.ToString))
+
+                Return sGUIDPath.ToString
+            End If
+
+        Catch ex As Exception
+
+        End Try
+
+    End Function
+
+
+    Sub GetOffice()
+        Dim o As New Personnel
+        Dim ds As DataSet = o.BindOffice
+        Officex.DataTextField = "Description"
+        Officex.DataValueField = "OfficeCode"
+        Officex.DataSource = ds
+        Officex.DataBind()
+    End Sub
+
+
+
+    Protected Sub btnReRoute_Click(sender As Object, e As EventArgs) Handles btnReRoute.Click
+
+        For Each item As ListItem In Officex.Items
+
+            Dim guids As String = Guid.NewGuid.ToString
+
+            If item.Selected Then
+                Dim r As New Dotx
+                r.Guid = guids.ToString
+                r.TrackNumber = ""
+                r.RoutingGuid = GGuid.Text
+                r.ForwardTo = item.Text
+                r.Office = item.Value
+                r.FromOffice = hfOffice.Value
+                r.Remarks = Me.RRemarks.Text
+                r.RoutedBy = hfName.Value
+                r.RoutedDate = Now
+                r.Forwardings(r)
+
+                For Each row As GridViewRow In GVDocument.Rows
+
+                    Dim f As New Dotx
+                    f.RouteGuid = guids.ToString
+                    f.FileName = row.Cells(0).Text
+                    f.FileType = "pdf"
+                    f.FileSize = row.Cells(1).Text
+                    f.FilePath = row.Cells(2).Text
+                    f.RoutedDate = Now
+                    f.RoutedBy = hfName.Value
+                    f.InsertFiles(f)
+
+                Next
+
+
+            End If
+
+        Next
+
+        Dim lblDocCount As Label = Me.Master.FindControl("lblDocCount")
+        Dim UserID As Label = Me.Master.FindControl("UserId")
+        lblDocCount.Text = Dotx.CountForAction(UserProfile.GetOfficeCode(UserID.Text).ToString, hfName.Value)
+
+
+        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "msModal();", True)
+        lblMessages.Text = "<i Class='fa fa-check'></i> Document Successfully Routed."
+        nothead.Attributes.Add("style", "background-color:#2ecc71")
+        lblMessages.ForeColor = System.Drawing.Color.Green
+        MultiView1.ActiveViewIndex = 0
+    End Sub
+
+    Protected Sub btnDocument_Click(sender As Object, e As EventArgs) Handles btnDocument.Click
+        Response.Redirect("Document.aspx?dotx=" + Me.DotxNumber.Text)
+    End Sub
+
+
+
+    Protected Sub btnRouteNew_Click(sender As Object, e As EventArgs) Handles btnRouteNew.Click
+        Response.Redirect("NewRoute.aspx")
+    End Sub
+
+
+
+    Protected Sub btnphoto_Click(sender As Object, e As EventArgs) Handles btnphoto.Click
+        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "openModal();", True)
+
+    End Sub
+    Protected Sub btnUpload_Click(sender As Object, e As EventArgs) Handles btnUpload.Click
+        ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "openModal1();", True)
+
+    End Sub
+
+
+    Sub GVDocumentsView()
+
+        GVDocument.DataSource = DirectCast(ViewState("GVDocument"), DataTable)
+        GVDocument.DataBind()
+
+    End Sub
+
+    Protected Sub GVDocument_RowDeleting(sender As Object, e As GridViewDeleteEventArgs)
+
+        Dim index As Integer = Convert.ToInt32(e.RowIndex)
+        Dim dt As DataTable = TryCast(ViewState("GVDocument"), DataTable)
+        dt.Rows(index).Delete()
+        ViewState("GVDocument") = dt
+        GVDocumentsView()
+
+    End Sub
+
+
+    Protected Sub btnSaveFile_Click(sender As Object, e As EventArgs) Handles btnSaveFile.Click
+        Dim dt As DataTable = DirectCast(ViewState("GVDocument"), DataTable)
+        dt.Rows.Add(Guid.NewGuid.ToString, lblFileName.Text, lblFileSize.Text, lblFilePath.Text)
+        ViewState("GVDocument") = dt
+        GVDocumentsView()
+        lblFilePath.Text = String.Empty
+        lblFileName.Text = String.Empty
+        lblFileSize.Text = String.Empty
+    End Sub
+
+
+    Protected Sub btnFileUpload_Click(sender As Object, e As EventArgs) Handles btnFileUpload.Click
+        Try
+            Dim fp As String = UploadFile(FileUpload1).ToString
+
+            lblFilePath.Text = fp.ToString
+            lblFileName.Text = FileUpload1.FileName.ToString
+            lblFileSize.Text = FileUpload1.FileContent.Length / 100
+            ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "openModal1();", True)
+
+        Catch ex As Exception
+            ScriptManager.RegisterStartupScript(Me, Me.GetType(), "Pop", "msModal();", True)
+            nothead.Attributes.Add("style", "background-color:#e74c3c")
+            lblMessages.Text = "File type isn't PDF. Please upload a PDF file with a size under 5MB."
+            lblMessages.ForeColor = System.Drawing.Color.Red
+        End Try
+
+    End Sub
+
+
+
+
+
+End Class

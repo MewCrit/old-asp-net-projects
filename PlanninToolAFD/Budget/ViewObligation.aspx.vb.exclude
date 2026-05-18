@@ -1,0 +1,842 @@
+﻿Imports System.Configuration
+Imports System.Data
+Imports System.Data.SqlClient
+Imports System.Text.RegularExpressions
+Imports System.Web.UI.WebControls
+Imports System.Drawing
+Imports System.IO
+
+Partial Class Budget_ViewObligation
+    Inherits System.Web.UI.Page
+
+    Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
+
+        If Session("Name") IsNot Nothing Then
+            Name.Text = Session("Name").ToString()
+        Else
+            Response.Redirect("~/Accounts/LoginPage.aspx")
+        End If
+
+
+        If Not Page.IsPostBack Then
+            Dim sl As New SeperateLogin
+            sl = SeperateLogin.UserProf(Session("Name").ToString)
+            If Not sl.Name Is Nothing Then
+                Me.Email.Text = sl.Email.ToString
+                Me.Unit.Text = sl.department.ToString
+                Me.Office.Text = sl.office.ToString
+                Me.Date.Text = sl.DateRegistered.ToString
+
+            End If
+            Dim lb As String = Office.Text.ToString.Trim()
+
+            If lb = "CO" Then
+                Me.Office.Text = "Central Office"
+            ElseIf lb = "RO1" Then
+                Me.Office.Text = "Region1"
+            ElseIf lb = "RO2" Then
+                Me.Office.Text = "Region2"
+            ElseIf lb = "RO3" Then
+                Me.Office.Text = "Region3"
+            ElseIf lb = "RO4" Then
+                Me.Office.Text = "Region4"
+            ElseIf lb = "RO5" Then
+                Me.Office.Text = "Region5"
+            ElseIf lb = "RO6" Then
+                Me.Office.Text = "Region6"
+            ElseIf lb = "RO7" Then
+                Me.Office.Text = "Region7"
+            ElseIf lb = "RO8" Then
+                Me.Office.Text = "Region8"
+            ElseIf lb = "RO9" Then
+                Me.Office.Text = "Region9"
+            ElseIf lb = "R10" Then
+                Me.Office.Text = "Region10"
+            ElseIf lb = "R11" Then
+                Me.Office.Text = "Region11"
+            ElseIf lb = "R12" Then
+                Me.Office.Text = "Region12"
+            ElseIf lb = "R13" Then
+                Me.Office.Text = "Region13"
+            ElseIf lb = "R4A" Then
+                Me.Office.Text = "Region4A"
+            ElseIf lb = "R4B" Then
+                Me.Office.Text = "Region4B"
+            End If
+
+            Dim offt As String = Me.Office.Text.ToString.Trim()
+
+
+            
+
+
+            ViewDDLOffice2()
+            ViewDDLOffice3()
+
+            ViewEXP4()
+            ViewEXP2()
+            ViewDDl2()
+
+            ViewDDl4()
+            EstimateTotal()
+            GetFundSource()
+            LoadObligation()
+            ViewExtraPRUP()
+            ViewExtraUp()
+
+            Me.EXP1.Visible = False
+            Me.btnclass.Visible = False
+            Me.SavAT.Visible = False
+            Me.SavEXP.Visible = False
+            Me.EXPcancel.Visible = False
+        End If
+
+        If String.IsNullOrEmpty(txtAT.Text) Then
+            lblMessage.Text = "<i class='fa fa-exclamation-circle'></i> This Obligation has Multiple Expenses"
+            lblMessage.ForeColor = Color.Red
+        Else
+            lblMessage.Text = String.Empty
+        End If
+
+    End Sub
+
+    Sub LoadObligation()
+        Dim gop As New Obligation
+        gop = Obligation.getObli(Request.QueryString("guid").ToString)
+        If Not gop.GUIDed Is Nothing Then
+
+
+            Tlink.Text = gop.Type.ToString
+
+            If Tlink.Text = "MOOE" Then
+                Tlink.ForeColor = Color.Blue
+            ElseIf Tlink.Text = "CO" Then
+                Tlink.ForeColor = Color.Red
+            ElseIf Tlink.Text = "PS" Then
+                Tlink.ForeColor = Color.Green
+            ElseIf Tlink.Text = "DC" Then
+                Tlink.ForeColor = Color.DarkViolet
+            ElseIf Tlink.Text = "FE" Then
+                Tlink.ForeColor = Color.LightGreen
+            ElseIf Tlink.Text = "NCE" Then
+                Tlink.ForeColor = Color.Orange
+            End If
+
+            Me.OD1.Text = gop.ObligationDate.ToString.Replace("12:00:00 AM", "")
+            Me.CN1.Text = gop.ObligationCN.ToString
+            Me.A1.Text = String.Format("{0:N}", gop.Amount - 0)
+            Me.SoF1.SelectedItem.Text = gop.FundSource.ToString
+            Me.EXP1.SelectedItem.Text = gop.Appropriation.ToString
+            Me.lblEXPView.Text = gop.Appropriation.ToString
+
+            Me.AT1.SelectedItem.Text = gop.ExpenseType.ToString
+            Me.txtAT.Text = gop.ExpenseType.ToString
+
+            If txtAT.Text = "&nbsp;" Then
+                txtAT.Text = "Check all objects next tab"
+            End If
+            Me.txtPart3.Text = gop.Particulars.ToString
+
+            Me.PY1.Text = gop.Payee.ToString
+            Me.RC1.SelectedItem.Text = gop.RCenter.ToString
+
+            Me.PRCN1.Text = gop.PRCN
+            Me.PRD1.Text = gop.PRDate.ToString.Replace("1/1/1900 12:00:00 AM", " ")
+            Me.ABC1.Text = gop.abcAmount.ToString.Replace("0.0000", "0.00")
+        End If
+
+    End Sub
+    'Protected Sub Button2_Click(sender As Object, e As EventArgs) Handles Button2.Click
+    '    Me.T1.Text = ""
+    '    Me.lblet1.Text = ""
+    '    '  Me.ViewDDl2()
+    '    'Response.Redirect(HttpContext.Current.Request.Url.ToString(), True)
+    'End Sub
+
+
+
+
+    Public Sub ViewDDl2()
+
+        Dim ddl As New Obligation
+        Dim dss As DataSet = ddl.ViewAT()
+        Me.AT1.DataSource = dss.Tables(0)
+        Me.AT1.DataTextField = "At"
+        Me.AT1.DataValueField = "UACSs"
+        Me.AT1.DataBind()
+
+        For Each item In Me.AT1.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+
+    Public Sub ViewDDLOffice2()
+
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.ViewDDlOffice()
+        Me.RC1.DataSource = Ds.Tables(0)
+        Me.RC1.DataTextField = "Code"
+        Me.RC1.DataValueField = "Code"
+        Me.RC1.DataBind()
+
+    End Sub
+ 
+
+    Public Sub ViewEXP4()
+
+        Dim exp As New Obligation
+        Dim ds As DataSet = exp.ViewEXP()
+        Me.PPA2.DataSource = ds.Tables(0)
+        Me.PPA2.DataTextField = "Description"
+        Me.PPA2.DataValueField = "UACS"
+        Me.PPA2.DataBind()
+
+        For Each item In Me.EXP1.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+     
+
+    Public Sub ViewDDl4()
+
+        Dim ddl2 As New Obligation
+        Dim dss As DataSet = ddl2.ViewAT()
+        Me.AT3.DataSource = dss.Tables(0)
+        Me.AT3.DataTextField = "At"
+        Me.AT3.DataValueField = "UACSs"
+        Me.AT3.DataBind()
+
+        For Each item In Me.AT3.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+
+
+    Public Sub ViewEXP2()
+
+        Dim exp As New Obligation
+        Dim ds As DataSet = exp.ViewEXP()
+        Me.EXP1.DataSource = ds.Tables(0)
+        Me.EXP1.DataTextField = "Description"
+        Me.EXP1.DataValueField = "UACS"
+        Me.EXP1.DataBind()
+
+        For Each item In Me.EXP1.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+
+    Public Sub ViewDDLOffice3()
+
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.ViewDDlOffice()
+        Me.RC2.DataSource = Ds.Tables(0)
+        Me.RC2.DataTextField = "Code"
+        Me.RC2.DataValueField = "Code" 
+        Me.RC2.DataBind()
+
+    End Sub
+
+
+    Public Sub EstimateTotal()
+        Dim gg As New Obligation
+        gg = Obligation.TotalAccount(Request.QueryString("guid").ToString)
+        If Not gg.Amount1 Is Nothing Then
+            Me.lblTotal.Text = gg.Amount1.ToString
+        End If
+    End Sub
+
+
+
+    Sub GetFundSource()
+
+        Dim fs As New Obligation
+        Dim ds As DataSet = fs.GetFundSource
+        SoF1.DataSource = ds.Tables(0)
+        SoF1.DataTextField = "FundSource"
+        SoF1.DataValueField = "FundSource"
+        SoF1.DataBind()
+
+    End Sub
+
+
+
+    Protected Sub btnChange_Click(sender As Object, e As EventArgs) Handles btnChange.Click
+        Me.SavEXP.Visible = True
+        Me.EXPcancel.Visible = True
+        Me.EXP1.Visible = True
+    End Sub
+
+    Protected Sub SavEXP_Click(sender As Object, e As EventArgs) Handles SavEXP.Click
+        Dim ipd As New Obligation
+        ipd.GUIDed = Request.QueryString("guid").ToString
+        ipd.Expenditure = EXP1.SelectedItem.Value.ToString
+        ipd.upsexp(ipd)
+
+        Me.SavEXP.Visible = False
+        Me.EXPcancel.Visible = False
+        Me.EXP1.Visible = False
+
+        Dim gg As String = EXP1.SelectedItem.Text
+        lblEXPView.Text = gg.ToString
+ 
+    End Sub
+    Protected Sub EXPcancel_Click(sender As Object, e As EventArgs) Handles EXPcancel.Click
+        Me.SavEXP.Visible = False
+        Me.EXPcancel.Visible = False
+        Me.EXP1.Visible = False
+    End Sub
+
+    Protected Sub btnEdit_Click(sender As Object, e As EventArgs) Handles btnEdit.Click
+        Try
+
+            Dim vb As New Obligation
+
+            vb.GUIDed = Request.QueryString("guid").ToString
+
+            vb.ObligationDate = Me.OD1.Text
+            vb.ObligationCN = Me.CN1.Text
+            vb.Amount = Me.A1.Text
+            vb.FundSource = SoF1.SelectedItem.ToString
+
+            vb.Expenditure = EXP1.SelectedItem.Value.ToString
+
+            If AT1.Visible = True Then
+                vb.AmountType = AT1.SelectedItem.Value.ToString
+            ElseIf AT11.Visible = True Then
+                vb.AmountType = AT11.SelectedItem.Value.ToString
+            End If
+
+            vb.Payee = Me.PY1.Text.Replace("&amp;", "")
+            vb.PRDate = Me.PRD1.Text
+            If PRD1.Text = "" Then
+                Me.PRD1.Text = "none"
+            End If
+            vb.PRCN = Me.PRCN1.Text
+            If PRCN1.Text = "" Then
+                Me.PRCN1.Text = "none"
+            End If
+            vb.abcAmount = ABC1.Text
+            If ABC1.Text = "" Then
+                ABC1.Text = "000"
+            End If
+
+            vb.Appropriate = "GAA"
+
+            vb.RCenter = RC1.SelectedItem.Text
+            vb.Particulars = txtPart3.Text
+            vb.xUpdatedBy = Name.Text
+            vb.Update(vb)
+
+            Dim gg As New Obligation
+            gg.iLog = "Edited obligation by &nbsp;".ToString + Name.Text
+            gg.iAction = "EDIT".ToString
+            gg.iCN = Me.CN1.Text
+            gg.iName = Me.PY1.Text
+            gg.iCreated = Name.Text
+            gg.SaveLog(gg)
+
+            Me.T1.Text = ""
+            Me.EXP1.Visible = False
+
+            Dim sb As New StringBuilder
+            sb.Append(" <div class='alert alert-success alert-dismissable'>")
+            sb.Append(" <button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>")
+            sb.Append(" <h4> <i class='icon fa fa-check'></i> Alert!</h4>")
+            sb.Append(" Successfully Edited this Obligation.")
+            sb.Append("</div>")
+
+            lt1.Text = sb.ToString
+
+        Catch ex As Exception
+         End Try
+ 
+    End Sub
+     
+
+    Protected Sub btnAddmore_Click(sender As Object, e As EventArgs) Handles btnAddmore.Click
+        Dim sm As New Obligation
+        sm.OOA = Request.QueryString("guid").ToString
+        sm.Type1 = T1.SelectedItem.Text
+        sm.RCenter1 = RC2.SelectedItem.Text
+        sm.Account1 = Me.PPA2.SelectedItem.Value
+        sm.Code1 = Me.AT3.SelectedItem.Value
+        sm.Amount1 = Me.amount2.Text
+        sm.InsertChild(sm)
+
+        Me.EstimateTotal()
+        Me.A1.Text = lblTotal.Text
+        Me.ViewExtraUp()
+        
+
+    End Sub
+
+    Protected Sub btnUpdPR_Click(sender As Object, e As EventArgs) Handles btnUpdPR.Click
+        Dim mpx As New Obligation
+        mpx.pPRguid = Guid.NewGuid.ToString
+        mpx.pOfficeObligationguid = Request.QueryString("guid").ToString
+        mpx.pPRDate = txtPRDU.Text
+        mpx.pPRControlNumber = txtPRCNU.Text
+        mpx.pABCAmount = txtABCU.Text
+        mpx.InsertMultiplePR(mpx)
+
+        Me.ViewExtraPRUP()
+    End Sub
+
+
+    Protected Sub Page_PreRender(sender As Object, e As EventArgs) Handles Me.PreRender
+
+        Dim obl As New Obligation
+ 
+ 
+        Dim obl1 As New Obligation
+
+        For Each item As ListItem In Me.EXP1.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+            If obl1.EXPDisabled(item.Value).ToString = False Then
+                item.Attributes.Add("Style", "color:blue")
+                item.Attributes.Add("disabled", "disabled")
+            End If
+        Next
+ 
+
+        Dim obl3 As New Obligation
+
+        For Each item As ListItem In Me.PPA2.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+            If obl1.EXPDisabled(item.Value).ToString = False Then
+                item.Attributes.Add("Style", "color:blue")
+                item.Attributes.Add("disabled", "disabled")
+            End If
+        Next
+
+
+        Dim dsb1 As New Obligation
+
+        For Each item As ListItem In Me.AT1.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+            If obl.ATDisabled(item.Value).ToString = False Then
+                item.Attributes.Add("Style", "color:blue")
+                item.Attributes.Add("disabled", "disabled")
+            End If
+        Next
+
+        Dim dsb2 As New Obligation
+
+        For Each itemx As ListItem In Me.AT11.Items
+            itemx.Text = HttpUtility.HtmlDecode(itemx.Text)
+            If obl.ATDisabled(itemx.Value).ToString = False Then
+                itemx.Attributes.Add("Style", "color:blue")
+                itemx.Attributes.Add("disabled", "disabled")
+            End If
+        Next
+
+        Dim dsb3 As New Obligation
+
+        For Each itemx As ListItem In Me.AT11.Items
+            itemx.Text = HttpUtility.HtmlDecode(itemx.Text)
+            If obl.ATDisabled(itemx.Value).ToString = False Then
+                itemx.Attributes.Add("Style", "color:blue")
+                itemx.Attributes.Add("disabled", "disabled")
+            End If
+        Next
+
+     
+        Dim dsb5 As New Obligation
+
+        For Each itemx As ListItem In Me.AT3.Items
+            itemx.Text = HttpUtility.HtmlDecode(itemx.Text)
+            If obl.ATDisabled(itemx.Value).ToString = False Then
+                itemx.Attributes.Add("Style", "color:blue")
+                itemx.Attributes.Add("disabled", "disabled")
+            End If
+        Next
+
+    End Sub
+
+
+
+
+
+    Protected Sub T1_SelectedIndexChanged(sender As Object, e As EventArgs) Handles T1.SelectedIndexChanged
+
+        If T1.SelectedItem.Text = "MOOE" Then
+
+            lblet1.Text = "MOOE"
+            Me.AT1.Visible = False
+            Me.AT11.Visible = True
+            Me.btnclass.Visible = True
+            Me.SavAT.Visible = True
+
+            lblet1.ForeColor = Color.Blue
+            Tlink.Text = "MOOE"
+            Tlink.ForeColor = Color.Blue
+            Me.ViewMOOE1()
+            '   Me.ViewMOOE3()
+
+        ElseIf T1.SelectedItem.Text = "CO" Then
+
+            lblet1.Text = "CO"
+            Me.AT11.Visible = True
+            Me.AT1.Visible = False
+            Me.btnclass.Visible = True
+            Me.SavAT.Visible = True
+
+            lblet1.ForeColor = Color.Red
+            Tlink.Text = "CO"
+            Tlink.ForeColor = Color.Red
+            Me.ViewCO1()
+            '     Me.ViewCO3()
+        ElseIf T1.SelectedItem.Text = "PS" Then
+
+            lblet1.Text = "PS"
+            Me.AT11.Visible = True
+            Me.AT1.Visible = False
+            Me.btnclass.Visible = True
+            Me.SavAT.Visible = True
+
+            lblet1.ForeColor = Color.Green
+            Tlink.Text = "PS"
+            Tlink.ForeColor = Color.Green
+            Me.ViewPS1()
+            '    Me.ViewPS3()
+
+        ElseIf T1.SelectedItem.Text = "NCE" Then
+
+            lblet1.Text = "NCE"
+            Me.AT11.Visible = True
+            Me.AT1.Visible = False
+            Me.btnclass.Visible = True
+            Me.SavAT.Visible = True
+
+            lblet1.ForeColor = Color.DarkOrange
+            Tlink.Text = "NCE"
+            Tlink.ForeColor = Color.DarkOrange
+            Me.ViewNCE1()
+            '    Me.ViewNCE3()
+        ElseIf T1.SelectedItem.Text = "DC" Then
+
+            lblet1.Text = "DC"
+            Me.AT11.Visible = True
+            Me.AT1.Visible = False
+            Me.btnclass.Visible = True
+            Me.SavAT.Visible = True
+
+            lblet1.ForeColor = Color.BlueViolet
+            Tlink.Text = "DC"
+            Tlink.ForeColor = Color.BlueViolet
+            Me.ViewDC1()
+            '     Me.ViewDC3()
+        ElseIf T1.SelectedItem.Text = "FE" Then
+
+            lblet1.Text = "FE"
+            Me.AT11.Visible = True
+            Me.AT1.Visible = False
+            Me.btnclass.Visible = True
+            Me.SavAT.Visible = True
+
+            lblet1.ForeColor = Color.Chartreuse
+            Tlink.Text = "FE"
+            Tlink.ForeColor = Color.Chartreuse
+            Me.ViewFE1()
+            '   Me.ViewFE3()
+
+        ElseIf T1.SelectedItem.Text = "" Then
+
+            Me.ViewDDl2()
+            Me.AT11.Visible = False
+            Me.AT1.Visible = True
+            Me.Tlink.Visible = False
+
+        End If
+
+     End Sub
+
+
+    Protected Sub deleteMeNow(ByVal sender As Object, ByVal e As EventArgs)
+        Try
+
+            Dim ae As New Obligation
+            Dim deleteMe As LinkButton = DirectCast(sender, LinkButton)
+            ae.Delextra(deleteMe.CommandArgument)
+
+            Me.EstimateTotal()
+            Me.ViewExtra2()
+
+            Dim smg As New Obligation
+            smg.GUIDed = lblGUIDs.Text
+            smg.Amount = Me.lblTotal.Text
+            smg.UpdtExtraAcc2(smg)
+
+            A1.Text = Me.lblTotal.Text
+          
+
+        Catch ex As Exception
+         End Try
+
+    End Sub
+
+    Public Sub ViewExtra2()
+
+        Dim ve As New Obligation
+        Dim ds As DataSet = ve.ViewExtra(Request.QueryString("guid").ToString)
+        GV2.DataSource = ds.Tables(0)
+        GV2.DataBind()
+
+    End Sub
+
+    Protected Sub DelPRS(ByVal sender As Object, ByVal e As EventArgs)
+        Try
+
+            Dim ae As New Obligation
+            Dim deleteMePR As LinkButton = DirectCast(sender, LinkButton)
+            ae.DeleteMultiplePR(deleteMePR.CommandArgument)
+         Catch ex As Exception
+         End Try
+    End Sub
+
+
+
+    Protected Sub SavAT_Click(sender As Object, e As EventArgs) Handles SavAT.Click
+
+        Dim upd As New Obligation
+        upd.GUIDed = Request.QueryString("guid").ToString
+        upd.Type = Tlink.Text
+        upd.AmountType = AT11.SelectedItem.Value.ToString
+        upd.upsat(upd)
+
+        Me.lblet1.Text = ""
+        Me.AT11.Visible = False
+        Me.AT1.Visible = True
+        btnclass.Visible = False
+        Me.SavAT.Visible = False
+        Me.AT1.Visible = False
+
+        Dim gg As String = AT11.SelectedItem.Text
+        Me.txtAT.Text = gg.ToString
+     End Sub
+
+    Protected Sub btnclass_Click(sender As Object, e As EventArgs) Handles btnclass.Click
+        Me.lblet1.Text = ""
+        Me.AT11.Visible = False
+        Me.AT1.Visible = True
+        btnclass.Visible = False
+        Me.SavAT.Visible = False
+        Me.AT1.Visible = False
+
+    End Sub
+
+
+    Public Sub ViewExtraUp()
+        Dim ve As New Obligation
+        Dim ds As DataSet = ve.ViewExtra(Request.QueryString("guid").ToString)
+        GV2.DataSource = ds.Tables(0)
+        GV2.DataBind()
+    End Sub
+
+    Public Sub ViewExtraPRUP()
+        Dim vex As New Obligation
+        Dim ds As DataSet = vex.ViewMultiplePR(Request.QueryString("guid").ToString)
+        GVPRU.DataSource = ds.Tables(0)
+        GVPRU.DataBind()
+    End Sub
+
+
+    ' Dropdowns
+     
+
+    Public Sub ViewMOOE1()
+
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewmooe()
+        Me.AT11.DataSource = Ds.Tables(0)
+        Me.AT11.DataTextField = "At"
+        Me.AT11.DataValueField = "UACSs"
+        Me.AT11.DataBind()
+
+        For Each item In Me.AT1.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+
+    Public Sub ViewCO1()
+
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewco()
+        Me.AT11.DataSource = Ds.Tables(0)
+        Me.AT11.DataTextField = "At"
+        Me.AT11.DataValueField = "UACSs"
+        Me.AT11.DataBind()
+
+        For Each item In Me.AT1.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+
+    Public Sub ViewPS1()
+
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewps()
+        Me.AT11.DataSource = Ds.Tables(0)
+        Me.AT11.DataTextField = "At"
+        Me.AT11.DataValueField = "UACSs"
+        Me.AT11.DataBind()
+
+        For Each item In Me.AT1.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+
+    Public Sub ViewDC1()
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewdc()
+        Me.AT11.DataSource = Ds.Tables(0)
+        Me.AT11.DataTextField = "At"
+        Me.AT11.DataValueField = "UACSs"
+        Me.AT11.DataBind()
+
+        For Each item In Me.AT1.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+
+    Public Sub ViewNCE1()
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewnce()
+        Me.AT11.DataSource = Ds.Tables(0)
+        Me.AT11.DataTextField = "At"
+        Me.AT11.DataValueField = "UACSs"
+        Me.AT11.DataBind()
+
+        For Each item In Me.AT1.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+    End Sub
+
+    Public Sub ViewFE1()
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewfe()
+        Me.AT11.DataSource = Ds.Tables(0)
+        Me.AT11.DataTextField = "At"
+        Me.AT11.DataValueField = "UACSs"
+        Me.AT11.DataBind()
+
+        For Each item In Me.AT1.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+    End Sub
+
+
+    Public Sub ViewMOOE3()
+
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewmooe()
+        Me.AT3.DataSource = Ds.Tables(0)
+        Me.AT3.DataTextField = "AT3"
+        Me.AT3.DataValueField = "UACSs"
+        Me.AT3.DataBind()
+
+        For Each item In Me.AT3.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+
+    Public Sub ViewCO3()
+
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewco()
+        Me.AT3.DataSource = Ds.Tables(0)
+        Me.AT3.DataTextField = "AT3"
+        Me.AT3.DataValueField = "UACSs"
+        Me.AT3.DataBind()
+
+        For Each item In Me.AT3.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+
+    Public Sub ViewPS3()
+
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewps()
+        Me.AT3.DataSource = Ds.Tables(0)
+        Me.AT3.DataTextField = "AT3"
+        Me.AT3.DataValueField = "UACSs"
+        Me.AT3.DataBind()
+
+        For Each item In Me.AT3.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+
+    Public Sub ViewDC3()
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewdc()
+        Me.AT3.DataSource = Ds.Tables(0)
+        Me.AT3.DataTextField = "AT3"
+        Me.AT3.DataValueField = "UACSs"
+        Me.AT3.DataBind()
+
+        For Each item In Me.AT3.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+
+    End Sub
+
+    Public Sub ViewNCE3()
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewnce()
+        Me.AT3.DataSource = Ds.Tables(0)
+        Me.AT3.DataTextField = "AT3"
+        Me.AT3.DataValueField = "UACSs"
+        Me.AT3.DataBind()
+
+        For Each item In Me.AT3.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+    End Sub
+
+    Public Sub ViewFE3()
+        Dim ddl As New Obligation
+        Dim Ds As DataSet = ddl.viewfe()
+        Me.AT3.DataSource = Ds.Tables(0)
+        Me.AT3.DataTextField = "AT3"
+        Me.AT3.DataValueField = "UACSs"
+        Me.AT3.DataBind()
+
+        For Each item In Me.AT3.Items
+            item.Text = HttpUtility.HtmlDecode(item.Text)
+        Next
+    End Sub
+
+
+    ' / Dropdowns
+
+
+    Protected Sub btnWord_Click(sender As Object, e As EventArgs) Handles btnWord.Click
+        Response.Redirect("Reportings/Obligation.aspx?guid=" + Request.QueryString("guid").ToString)
+    End Sub
+
+
+
+
+    Public Overrides Sub VerifyRenderingInServerForm(control As Control)
+
+    End Sub
+
+     
+    Protected Sub btnRemove_Click(sender As Object, e As EventArgs) Handles btnRemove.Click
+
+    End Sub
+End Class

@@ -1,0 +1,368 @@
+﻿<%@ Page Title="" Language="VB" Debug="true" MasterPageFile="~/Budget/Site.master" AutoEventWireup="false" CodeFile="ViewObligation.aspx.vb" Inherits="Budget_ViewObligation" %>
+<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+
+      <section class="content">
+          <section class="content-header">
+                    <h1> <i class="fa fa-edit" ></i> Obligation - View & Editing  </h1>
+
+           <ol class="breadcrumb">
+            <li><a href="Obligations.aspx"><i class="fa fa-clone"></i> Obligations</a></li>
+             <li class="active">Obligation - View & Editing</li>
+          </ol>
+           </section>
+
+             <asp:Literal ID="lt1" runat="server"></asp:Literal>
+                <section class="content">
+
+                    <div class="row">
+                        <div class="col-md-12">
+
+                            <div class="box">
+                                <div class="box-header with-border">
+                                  
+                 <div class="breadcrumb">
+                       <div class="pull-right" ><a href="AddUacs.aspx" target="_blank" ><i class="fa fa-info" ></i> Click to View UACS code</a> </div>
+                 <i class="fa fa-question-circle"></i>  Review the Obligation you are allowed to edit the obligation
+                </div>            
+            <asp:Label ID="lblpanel2" runat="server" Text=""></asp:Label><asp:HiddenField ID="exphid" runat="server" />
+            <asp:HiddenField ID="athid" runat="server" />
+            <asp:Label ID="lblGUIDs" CssClass="hide" runat="server" Text=""></asp:Label>
+               
+ <div class="col-lg-12" >   
+    
+            <div>
+
+                <div class="pull-right" >
+                    <asp:Label ID="lblMessage" runat="server" Text=""></asp:Label>
+                    <asp:LinkButton ID="btnWord" CssClass="btn btn-primary btn-flat" data-toggle="tooltip" title="Download this Obligation As PDF"  runat="server"><i class="fa fa-file-pdf-o" ></i></asp:LinkButton>
+                </div>
+
+                <asp:HoverMenuExtender ID="hemt1" TargetControlID="Tlink" PopupPosition="right" PopupControlID="ttt" runat="server" />
+                <asp:Panel ID="ttt" runat="server">
+                    <div style="padding: 10px; width: 200px; background-color: #fff; z-index: 9999;">
+                        <div style="width: 100%;">
+                            <label>Change Expense Class</label></div>
+
+                        <asp:DropDownList ID="T1" AutoPostBack="true" CssClass="form-control" runat="server" Width="140px">
+                            <asp:ListItem></asp:ListItem>
+                            <asp:ListItem>MOOE</asp:ListItem>
+                            <asp:ListItem>CO</asp:ListItem>
+                            <asp:ListItem>PS</asp:ListItem>
+                            <asp:ListItem>NCE</asp:ListItem>
+                            <asp:ListItem>DC</asp:ListItem>
+                            <asp:ListItem>FE</asp:ListItem>
+
+                        </asp:DropDownList>
+
+                    </div>
+                </asp:Panel>
+                <table>
+                    <tr>
+                        <td>
+                            <h3>
+                                <asp:Label ID="Tlink" CausesValidation="false" runat="server"></asp:Label></h3>
+                            &nbsp;&nbsp; <small>hover me to change expense type;&nbsp; </small>&nbsp;&nbsp;</td>
+                        <td>&nbsp;</td>
+                    </tr>
+                </table>
+            </div>
+
+    <div id="tabulines">
+            <ul class="nav nav-tabs">
+                <li class="active"><a data-toggle="tab" href="#home"><b>Obligation</b></a></li>
+                <li><a data-toggle="tab" href="#menu1"><b>Multiple Expenses</b></a></li>
+                <li><a data-toggle="tab" href="#menu2"><b>PRs</b></a></li>
+
+            </ul>
+            <div class="tab-content">
+
+            <div id="home" class="tab-pane fade in active">
+
+                    <br />
+                    <div>
+                        <table cellspacing="0" class="activity">
+                            <tr style="text-align: left;">
+                                <td style="text-align: left; padding: 5px;">Obligation Date 
+                                    <asp:LinkButton ID="cal2" runat="server"><i class="fa fa-calendar-o" ></i></asp:LinkButton>&nbsp;&nbsp;&nbsp;<asp:TextBox ID="OD1" Width="99%" runat="server" CssClass="form-control" Style="text-align: left;"></asp:TextBox>
+                                    <asp:CalendarExtender ID="CalendarExtender2" PopupButtonID="cal2" runat="server" TargetControlID="OD1" Format="MMM dd, yyyy">
+                                    </asp:CalendarExtender>
+                                </td>
+                                <td   colspan="2" style="text-align: left; padding: 5px;">Obligation CN<br />
+                                    <asp:TextBox ID="CN1" Width="99%" runat="server" CssClass="form-control" placeholder="Control number here" Style="text-align: left;"></asp:TextBox>
+                                </td>
+                                <td   style="text-align: left; padding: 5px;">Amount
+                                 <br />
+                                    <asp:TextBox ID="A1" runat="server" Width="99%" CssClass="form-control" placeholder="0.00" onkeyup="javascript:this.value=Mask(this.value);" Style="text-align: left;"></asp:TextBox>
+                                </td>
+                                <td   style="text-align: left; padding: 5px;">Source of Funds
+                                 <asp:DropDownList ID="SoF1" runat="server" CssClass="form-control">
+                                     
+                                 </asp:DropDownList>
+                                </td>
+                            </tr>
+                            <tr style="text-align: left;">
+                                <td colspan="2" style="text-align: left; padding: 5px;">Expenditures &nbsp;<asp:Label ID="lblEXP" runat="server" Text=""></asp:Label>&nbsp;&nbsp;<asp:LinkButton ID="btnChange" CausesValidation="false" runat="server">Change Expenditure?</asp:LinkButton><br />
+                                    <asp:TextBox ID="lblEXPView" runat="server" Enabled="false" CssClass="form-control"  Text=""></asp:TextBox><asp:DropDownList ID="EXP1" runat="server" CssClass="form-control">
+                                    </asp:DropDownList>
+                                    <asp:Button ID="SavEXP" CausesValidation="false" CssClass=" btn-flat btn-default" runat="server" Text="Save" /><asp:Button ID="EXPcancel" CausesValidation="false" CssClass=" btn-flat btn-default" runat="server" Text="Cancel" />
+
+                                </td>
+                                <td colspan="3" style="text-align: left; padding: 5px;"><strong>
+                                    <asp:Label ID="lblet1" runat="server" Text=""></asp:Label></strong> Expense Type 
+                                    <asp:TextBox ID="txtAT" runat="server" Enabled="false" CssClass="form-control" Width="350px" Text=""></asp:TextBox>
+                                    <asp:DropDownList ID="AT1" runat="server" Visible="false" CssClass="form-control">
+                                    </asp:DropDownList>
+                                    <asp:DropDownList ID="AT11" Visible="false" runat="server" CssClass="form-control">
+                                    </asp:DropDownList>
+                                    <asp:Button ID="SavAT" CausesValidation="false" CssClass="btn-flat btn-default" runat="server" Text="Save" /><asp:Button ID="btnclass" CausesValidation="false" CssClass="btn-flat btn-default" runat="server" Text="Cancel" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td   colspan="4" style="text-align: left; padding: 5px;">Payee<asp:TextBox ID="PY1" runat="server" CssClass="form-control" placeholder="Name of Payee eg. James Bondoc, Yvette Deleon" Style="text-align: left;" Width="770px"></asp:TextBox>
+                                </td>
+                                <td   style="text-align: left; padding: 5px;">Responsibility Center
+                                 <asp:DropDownList ID="RC1" runat="server" class="form-control">
+                                 </asp:DropDownList>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td   colspan="10" style="text-align: left; padding: 5px;">
+                                    Particulars<br />
+                                    <asp:TextBox ID="txtPart3" CssClass="form-control" TextMode="MultiLine"  runat="server"></asp:TextBox>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td   style="text-align: left; padding: 5px;">PR Date<br />
+                                    <asp:TextBox ID="PRD1" runat="server" CssClass="form-control" Style="text-align: left;"></asp:TextBox>
+                                </td>
+                                <td style="text-align: left; padding: 5px;"><span class="auto-style3">PR Control Number</span>&nbsp;<asp:TextBox ID="PRCN1" runat="server" CssClass="form-control" Style="text-align: left;" Width="99%"></asp:TextBox>
+                                </td>
+                                <td   style="text-align: left; padding: 5px;">ABC Amount
+                                 <br />
+                                    <asp:TextBox ID="ABC1" runat="server" CssClass="form-control" placeholder="0.00" onkeyup="javascript:this.value=Mask(this.value);" Style="text-align: left;" Width="99%"></asp:TextBox>
+                                </td>
+                            </tr>
+                        </table>
+                      
+                    </div>
+
+                </div>
+
+                <%-- Multiple Accounts Update Window --%>
+
+             <div id="menu1" class="tab-pane fade">
+                <div style="overflow:auto; height:350px">
+                    <asp:UpdatePanel ID="edit1" runat="server">
+                        <ContentTemplate>
+
+                            <h4>Additional Expenses</h4>
+                            <br />
+
+                            <table>
+                                <tr>
+                                    <td> 
+                                     <asp:DropDownList ID="RC2" runat="server" class="form-control">
+                                     </asp:DropDownList>
+                                    </td>
+                                    <td>
+                                        <asp:DropDownList ID="PPA2" CssClass="form-control" Width="99%" runat="server"></asp:DropDownList>
+                                    </td>
+                                    <td>
+                                        <asp:DropDownList ID="AT3" CssClass="form-control" Width="99%" runat="server"></asp:DropDownList>
+                                    </td>
+                                    <td>
+                                        <asp:TextBox ID="amount2" CssClass="form-control" placeholder="Amount" Width="99%" onkeyup="javascript:this.value=Mask(this.value);" runat="server"></asp:TextBox>
+                                    </td>
+                                    <td>
+                                        <asp:Button ID="btnAddmore" CausesValidation="false" runat="server" UseSubmitBehavior="false" OnClientClick="this.disabled='true'; this.value='Please wait...';" CssClass="btn btn-flat btn-primary" Text="+" />
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <div style="overflow: scroll; overflow-x:hidden; height: 190px;">
+                                <asp:GridView ID="GV2" PageSize="10 " DataKeyNames="id" Width="99%" CssClass="table-bordered table-hover table" AutoGenerateColumns="false" runat="server">
+                                    <Columns>
+                                        <asp:BoundField DataField="id" SortExpression="GUIDs" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                            <HeaderStyle CssClass="hide"></HeaderStyle>
+                                            <ItemStyle CssClass="hide"></ItemStyle>
+                                        </asp:BoundField>
+                                        <asp:BoundField DataField="Amount1" SortExpression="GUIDs" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                            <HeaderStyle CssClass="hide"></HeaderStyle>
+                                            <ItemStyle CssClass="hide"></ItemStyle>
+                                        </asp:BoundField>
+                                           <asp:TemplateField HeaderText="Type">
+                                            <ItemTemplate>
+                                                &nbsp;  <%#Eval("Type1")%></td> 
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+                                           <asp:TemplateField HeaderText="Responsibility Center">
+                                            <ItemTemplate>
+                                                &nbsp;   <%#Eval("RCenter1")%></td> 
+                                            </ItemTemplate>
+                                        </asp:TemplateField> 
+                                        <asp:TemplateField HeaderText="Expense">
+                                            <ItemTemplate>
+                                                &nbsp;   <%#Eval("Appropriation")%></td> 
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+                                        <asp:TemplateField HeaderText="Account Code">
+                                            <ItemTemplate>
+                                                &nbsp;  <%#Eval("ExpenseType")%></td> 
+                                            </ItemTemplate>
+
+                                        </asp:TemplateField>
+                                        <asp:TemplateField HeaderText="Amount">
+                                            <ItemTemplate>
+                                                &nbsp; <%#Eval("Amount1", "{0:N}")%></td> 
+                                            </ItemTemplate>
+
+                                        </asp:TemplateField> 
+                                        <asp:TemplateField HeaderText="Delete">
+                                            <ItemTemplate>
+                                                <asp:LinkButton ID="deleteMe" CommandName="Delete" CausesValidation="false" CssClass="btn btn-flat btn-danger btn-sm" OnClientClick="return confirm('This action will permanently delete the selected item. Do you want to continue?')" OnClick="deleteMeNow" CommandArgument='<%#Eval("id")%>' runat="server"><i class="fa fa-trash-o" ></i></asp:LinkButton>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+                                    </Columns>
+                                    <HeaderStyle BackColor="#66a3ff" HorizontalAlign="Center" ForeColor="White" />
+                                </asp:GridView>
+                            </div>
+
+                            <div class="col-md-12">
+                                <table>
+                                    <tr>
+                                        <td>
+                                            <h4>Total:
+                                                <label style="color: black;">PHP</label>
+                                                <asp:Label ID="lblTotal" runat="server" ForeColor="Red"></asp:Label></h4>
+                                        </td>
+
+                                    </tr>
+                                </table>
+
+                            </div>
+
+                        </ContentTemplate>
+                        <Triggers>
+                            <asp:AsyncPostBackTrigger ControlID="btnAddmore" EventName="Click" />
+                        </Triggers>
+                    </asp:UpdatePanel>
+                </div>
+             </div>
+
+                <%-- / Multiple Accounts Update Window --%>
+
+
+                <%-- Multiple PR Update Window --%>
+
+                <div id="menu2" class="tab-pane fade">
+
+                     <div style="overflow:auto; height:350px">
+                    <asp:UpdatePanel ID="edit2" runat="server">
+                        <ContentTemplate>
+
+                            <h4>Additional PRS</h4>
+                            <br />
+                            <table width="100%">
+                                <tr>
+                                    <td>
+                                        <asp:CalendarExtender ID="CalendarExtender4" PopupButtonID="txtPRDU" runat="server" TargetControlID="txtPRDU" Format="MMM dd, yyyy"></asp:CalendarExtender>
+                                     <td>
+                                        <asp:TextBox ID="txtPRDU" CssClass="form-control" placeholder="Date" Width="99%" runat="server"></asp:TextBox>
+                                    </td>
+                                    <td>
+                                        <asp:TextBox ID="txtPRCNU" CssClass="form-control" placeholder="PR Control Number" Width="99%" runat="server"></asp:TextBox>
+                                    </td>
+                                    <td>
+                                        <asp:TextBox ID="txtABCU" CssClass="form-control" placeholder="Amount" Width="99%" onkeyup="javascript:this.value=Mask(this.value);" runat="server"></asp:TextBox>
+                                    </td>
+                                    <td>
+                                        <asp:Button ID="btnUpdPR" CausesValidation="false" runat="server" UseSubmitBehavior="false" OnClientClick="this.disabled='true'; this.value='Please wait...';" CssClass="btn btn-flat btn-primary" Text="+" />
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <div style="overflow: scroll; overflow-x:hidden; height: 190px;">
+                                <asp:GridView ID="GVPRU" PageSize="10 " DataKeyNames="id" Width="99%" CssClass="table-bordered table-hover table" AutoGenerateColumns="false" runat="server">
+                                    <Columns>
+                                        <asp:BoundField DataField="id" SortExpression="id" ItemStyle-CssClass="hide" HeaderStyle-CssClass="hide">
+                                            <HeaderStyle CssClass="hide"></HeaderStyle>
+                                            <ItemStyle CssClass="hide"></ItemStyle>
+                                        </asp:BoundField>
+
+                                        <asp:TemplateField HeaderText="PR Date">
+                                            <ItemTemplate>
+                                                &nbsp;   <%#Eval("PRDate")%></td> 
+                                            </ItemTemplate>
+
+                                        </asp:TemplateField>
+                                        <asp:TemplateField HeaderText="PR Control Number">
+                                            <ItemTemplate>
+                                                &nbsp;  <%#Eval("PRControl")%></td> 
+                                            </ItemTemplate>
+
+                                        </asp:TemplateField>
+                                        <asp:TemplateField HeaderText="ABC Amount">
+                                            <ItemTemplate>
+                                                &nbsp; <%#Eval("abcAmount", "{0:N}")%></td> 
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+                                        <asp:TemplateField HeaderText="Delete">
+                                            <ItemTemplate>
+                                                <asp:LinkButton ID="deleteMePR" CommandName="Delete" CausesValidation="false" CssClass="btn btn-flat btn-danger" OnClientClick="return confirm('This action will permanently delete the selected item. Do you want to continue?')" OnClick="DelPRS" CommandArgument='<%#Eval("id")%>' runat="server"><i class="fa fa-trash-o" ></i></asp:LinkButton>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
+                                    </Columns>
+                                    <HeaderStyle BackColor="#66a3ff" HorizontalAlign="Center" ForeColor="White" />
+                                </asp:GridView>
+                            </div>
+
+                            <br />
+                        </ContentTemplate>
+                        <Triggers>
+                            <asp:AsyncPostBackTrigger ControlID="btnUpdPR" EventName="Click" />
+                        </Triggers>
+                    </asp:UpdatePanel>
+                     </div>
+
+                </div>
+
+                <%-- / Multiple PR Update Window --%>
+            </div>
+
+        </div>
+     <hr />
+                <div style="padding: 10px; text-align: center;">
+                            <asp:Button ID="btnEdit" runat="server" OnClientClick="return confirm('This action will permanently update the selected item. Do you want to continue?');" Width="150px" CausesValidation="false" class="btn btn-flat btn-warning " Text="Update" />
+                            <asp:LinkButton ID="btnRemove" runat="server" OnClientClick="return confirm('This action will permanently remove the selected item. Do you want to continue?');" Width="150px" CausesValidation="false" CssClass="btn btn-flat btn-danger" ForeColor="White">Remove</asp:LinkButton>
+                        </div>
+         </div> 
+
+                                      </div>
+
+        
+
+                                </div>
+
+
+
+                            </div>
+                        </div>
+                    </section> 
+          </section>
+    
+    <%-- Hidden Values --%>
+
+    <asp:Label ID="Name" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Office" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Email" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Unit" runat="server" Visible="false"></asp:Label>
+    <asp:Label ID="Date" runat="server" Visible="false"></asp:Label>
+
+    <%--/ Hidden Values --%> 
+    <script src="../plugins/moneyMask.js"></script>
+</asp:Content>
+

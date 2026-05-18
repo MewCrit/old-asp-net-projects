@@ -1,0 +1,111 @@
+﻿  .modalBackground
+    {
+        background-color: Black;
+        filter: alpha(opacity=60);
+        opacity: 0.6;
+    }
+    .modalPopupz
+    {
+        background-color: #FFFFFF;
+        width: 99%;   
+        border: 3px solid #0DA9D0;
+         padding:0
+      
+    } 
+    .modalPopupz .header
+    {
+        background-color: #66a3ff;
+        height: 30%;
+        color: White;
+        line-height: 30px;
+        text-align: center;
+        font-weight: bold;
+      
+        
+    }
+    .modalPopupz .body
+    {
+        min-height: 50px;
+        line-height: 30px;
+        text-align: center;
+        font-weight: bold;
+    }
+    .modalPopupz .footer
+    {
+        padding: 6px;
+    }
+    .modalPopupz .yes, .modalPopup .no
+    {
+        height: 23px;
+        color: White;
+        line-height: 23px;
+        text-align: center;
+        font-weight: bold;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+    .modalPopupz .yes
+    {
+        background-color: #66a3ff;
+        border: 1px solid #0DA9D0;
+    }
+    .modalPopupz .no
+    {
+        background-color: #9F9F9F;
+        border: 1px solid #5C5C5C;
+    }
+
+
+
+     .modalPopupz2
+    {
+        background-color: #FFFFFF;
+        width: 55%; 
+         border: 3px solid #0DA9D0;
+         padding:0;
+       
+    }
+    .modalPopupz2 .header
+    {
+        background-color: #2FBDF1;
+        height: 30%;
+        color: White;
+        line-height: 30px;
+        text-align: center;
+        font-weight: bold;
+       
+        
+    }
+    .modalPopupz2 .body
+    {
+        min-height: 50px;
+        line-height: 30px;
+        text-align: center;
+        font-weight: bold;
+    }
+    .modalPopupz2 .footer
+    {
+        padding: 6px;
+    }
+    .modalPopupz2 .yes, .modalPopup .no
+    {
+        height: 23px;
+        color: White;
+        line-height: 23px;
+        text-align: center;
+        font-weight: bold;
+        cursor: pointer;
+     }
+    .modalPopupz2 .yes
+    {
+        background-color: #2FBDF1;
+        border: 1px solid #0DA9D0;
+    }
+    .modalPopupz2 .no
+    {
+        background-color: #9F9F9F;
+        border: 1px solid #5C5C5C;
+    }
+
+     
+

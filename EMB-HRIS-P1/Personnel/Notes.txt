@@ -1,0 +1,12 @@
+﻿
+
+EMB HRIS - Profiling
+
+System Matters
+	- Plantilla Module
+	- Job Order Position Module
+	- Statistics - Top 10 Employee with Most Training,  Top 10 Employee with Most WorkExperience
+	- Reporting
+	- Info Graphics - planned for Religion, Political, Gender, College Course
+	- Organizational Structure
+	- Recruitment Module

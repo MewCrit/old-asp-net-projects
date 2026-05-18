@@ -1,0 +1,347 @@
+﻿<%@ Page Title="Route Document" Language="VB" MasterPageFile="~/Dotx/Site.master" MaintainScrollPositionOnPostback="true"  AutoEventWireup="false" CodeFile="Route.aspx.vb" Inherits="Dotx_Route" %>
+<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" Runat="Server">
+
+    <script src="../plugins/jquery.webcam.js"></script>
+     <script type="text/javascript">
+      var pageUrl = '<%=ResolveUrl("~/Dotx/Route.aspx") %>';
+        $(function () {
+            jQuery("#s").webcam({
+                width: 370,
+                height: 540,
+                mode: "save",
+                swffile: '<%=ResolveUrl("~/Dotx/jscam.swf") %>',
+                debug: function (type, status) {
+                    $('#camStatus').append(type + ": " + status + ' <br />');
+                },
+                 onSave: function (data) {
+                    $.ajax({
+                        type: "POST",
+                        url: pageUrl + "GetCapturedImage",
+                        data: '',
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (r) {
+                             $("[id*=imgCapture]").attr("src", r.d);
+                        },
+                        failure: function (response) {
+                            alert(response.d);
+                        }
+                    });
+                },
+                onCapture: function () {
+                    webcam.save(pageUrl); 
+                }
+            });
+        });
+        function Capture() {
+            webcam.capture();
+            return false;
+        }
+      </script>
+     
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
+
+
+
+     <div class="box box-default"  style="height:100%">
+      <div class="box-body">
+
+
+    <asp:MultiView ID="MultiView1" runat="server">
+       
+
+         <%-- Re-Route --%>
+         <asp:View ID="View1" runat="server">
+
+             
+             <p>Reroute Document, search for the Document Tracking Number.</p>
+
+               <div class="pull-right ">
+               <asp:Button ID="btnSearch" CssClass="btn btn-success btn-flat" runat="server" Width="150" Text="SEARCH" />
+               </div>
+
+ 
+           <div class="input-group">
+                <span class=" bg-blue input-group-addon"><b><i class="fa fa-search "></i> TRACKING NO:</b></span>
+            
+             <asp:TextBox ID="Search" CssClass="form-control" AutoPostBack="true" placeholder="  Search for a valid Document Tracking Number" runat="server"></asp:TextBox>
+             </div>
+             <br /> 
+            <div style="text-align:center;">
+                <asp:LinkButton ID="btnRouteNew" Font-Underline="true"  Font-Size="Medium"  data-toggle="tooltip" title="Route New Document" runat="server"><i class="fa fa-paper-plane-o "></i> New Document</asp:LinkButton>
+             </div> 
+
+
+             <br />  
+             <div class="col-lg-12 ">
+                 
+                 <asp:Label ID="DotxNumber" Visible="false"  runat="server" Text="Label"></asp:Label>
+                 <asp:Label ID="GGuid" Visible="false" runat="server" Text="Label"></asp:Label>
+                 <asp:Label ID="SSubject" runat="server"  Font-Size="Medium"  Text=""></asp:Label>       <br /> 
+                 <asp:LinkButton ID="btnDocument" Font-Underline="true"  runat="server">Click for Document Info</asp:LinkButton>
+              
+                 <br />
+                 <div id="upload" runat="server" >
+                        <h5>
+                               <i class="fa  fa-upload"></i>  Digital Copy 
+                            </h5>
+                                  <p> You can attach scanned copy of files or take a photo of the document. Attachment should not be greater than 15MB per file.  </p>
+
+                      <div class="pull-right ">
+                                    <asp:LinkButton ID="btnphoto" CssClass="btn btn-default btn-flat btn-sm" data-toggle="tooltip" title="Take Photo of the Document" runat="server"><i class="fa  fa-camera"></i> Take Photo</asp:LinkButton> 
+                                    <asp:LinkButton ID="btnUpload" CssClass="btn btn-default btn-flat btn-sm"  data-toggle="tooltip" title="Upload Document" runat="server"><i class="fa  fa-upload"></i> Upload </asp:LinkButton> 
+                              </div>
+                     
+                         <asp:GridView ID="GVDocument" AutoGenerateColumns="false" OnRowDeleting="GVDocument_RowDeleting"  CssClass="table table-bordered table-striped" Width="100%" runat="server">
+                             <Columns>
+                                  <asp:BoundField DataField="FileName" ItemStyle-Font-Size="Medium"  HeaderText="File" />
+                                  <asp:BoundField DataField="FileSize" ItemStyle-Font-Size="Medium"  HeaderText="Size in KB" />
+                                  <asp:BoundField DataField="FilePath" ItemStyle-Font-Size="Medium"  HeaderText="Directory" />
+                                  <asp:CommandField ShowDeleteButton="True"   ButtonType="Button" DeleteText='x' ItemStyle-Font-Bold="true"  ControlStyle-CssClass="btn btn-danger btn-xs" ItemStyle-Width="40" />
+                             </Columns> 
+                              <EmptyDataTemplate>
+                                    <i class="fa fa-close"></i> No Files 
+                                </EmptyDataTemplate>
+                         </asp:GridView>
+
+
+               
+                  
+          <h5>
+                               <i class="fa  fa-paper-plane-o"></i>  Route
+                            </h5>
+                 <table id="panel" runat="server">
+                     
+                     <tr>
+                         <td colspan="2"><b>Forward To</b><br />
+                             <asp:ListBox ID="Officex" runat="server"  SelectionMode="Multiple"></asp:ListBox></td>
+                         <td colspan="2"><b>Action/Remarks:	</b>
+                            <asp:DropDownList ID="Action" AutoPostBack="true"  CssClass="form-control"   runat="server">
+                            <asp:ListItem Text="" Value="" /> 
+                            <asp:ListItem Text="For approval/signature" Value="For approval/signature" /> 
+                            <asp:ListItem Text="For appropriate action" Value="For appropriate action" /> 
+                            <asp:ListItem Text="For notation/comments" Value="For notation/comments" /> 
+                            <asp:ListItem Text="For recommendation" Value="For recommendation" /> 
+                            <asp:ListItem Text="For information" Value="For information" /> 
+                            <asp:ListItem Text="For compliance" Value="For compliance" /> 
+                            <asp:ListItem Text="Please prepare reply" Value="Please prepare reply" /> 
+                            <asp:ListItem Text="Please note and return" Value="Please note and return" /> 
+                            <asp:ListItem Text="Please file" Value="Please file" /> 
+                            <asp:ListItem Text="RUSH/URGENT" Value="RUSH/URGENT" />  
+                        </asp:DropDownList>
+                         </td>
+                     </tr>
+                     <tr>
+                         <td colspan="4">
+                             <b>Remarks</b>
+                             <asp:TextBox ID="RRemarks"  CssClass ="form-control " TextMode="MultiLine" runat="server"></asp:TextBox>
+                         </td>
+                     </tr>
+                        <tr>
+                         <td colspan="4">
+                            <div style="text-align:center ">
+                                <asp:LinkButton ID="btnReRoute" CssClass="btn btn-default btn-lg btn-flat "  runat="server"><i class="fa fa-paper-plane-o"></i> Route Document</asp:LinkButton>
+                            </div>
+                         </td>
+                     </tr>
+                 </table>
+                </div>
+              </div>
+             
+
+         </asp:View>
+         <%-- // Re-Route --%>
+
+        <%-- Route New Document --%>
+
+        <asp:View ID="View2" runat="server">
+        
+ 
+        </asp:View>
+
+         <%-- // Route New Document --%>
+
+    </asp:MultiView>
+    </div>
+    </div>
+
+
+      
+       <%-- Photo Modal --%>
+                 <div id="myModal" class="modal fade " role="dialog">
+                              <div class="modal-dialog modal-lg">
+
+          
+                                <div class="modal-content">
+                                  <div class="modal-header"  style="background-color:#3498db">
+                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                    <h4 class="modal-title" style="color:white "><i class="fa fa-camera"></i> Document Snap shot</h4>
+                                  </div>
+                                  <div class="modal-body">
+
+                                      <asp:Label ID="lblMessage" runat="server" Font-Size="X-Large" ForeColor="Green"  Text=""></asp:Label>
+                                       <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                <tr>
+                                                    <td align="center">
+                                                       <h4>Web Camera </h4> 
+                                                    </td>
+                                                    <td>
+                                                    </td>
+                                                    <td align="center">
+                                                       <h4>Document </h4>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <div id="s"> 
+                                                           </div>
+                                                    </td>
+                                                    <td>
+                                                        &nbsp;
+                                                    </td>
+                                                    <td>   
+                                                        <asp:Image ID="imgCapture" AlternateText="Document" runat="server" Style="  width: 500px; height: 530px" />
+                                                        <br />
+                                                   
+                                                    </td>
+                                                    
+                                                </tr>
+                                           </table> 
+                                      <div style="overflow:auto; height:50px">
+                                             <span id="camStatus"></span>
+                                      </div>
+                                      <asp:Label ID="lblDirectory" runat="server" Text=""></asp:Label>
+                                      <div style="text-align:center ">
+                                            <asp:Button ID="btnCapture" Text="Capture" Width="150" CssClass="btn btn-default btn-flat" runat="server" OnClientClick="return Capture();" />
+                                            <asp:Button ID="btnSaves" Text="Save" Width="150" CssClass="btn btn-default btn-flat" runat="server"   />
+
+                                      </div>
+                                       
+
+                                  </div>
+                                  <div class="modal-footer">
+                    
+                                  </div>
+                                </div>
+
+                                  </div>
+                                </div>
+
+
+        <%-- // Photo Modal --%>
+
+
+        <%-- Upload Modal --%>
+
+                            <div id="myModal1" class="modal fade " role="dialog">
+                              <div class="modal-dialog ">
+
+          
+                                <div class="modal-content">
+                                  <div class="modal-header" style="background-color:#3498db">
+                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                    <h4 class="modal-title" style="color:white;"><i class="fa fa-upload"></i> Document Upload</h4>
+                                  </div>
+                                  <div class="modal-body">
+                                      <p>Upload a PDF file under 5mb.</p>
+
+                                <div style="text-align:right">
+                                    <table>
+                                        <tr>
+                                            <td>  <asp:FileUpload ID="FileUpload1" CssClass="form-control " runat="server" /></td>
+                                            <td> <asp:Button ID="btnFileUpload" Text="Upload"  CssClass="btn btn-default btn-flat" runat="server"   /></td>
+                                        </tr>
+                                    </table>
+                                   
+                                           
+                                      </div>
+                                      <div style="height:150px;" width="100%">
+                                        <br />
+                                          <table width="100%">
+                                              <tr>
+                                                   <td>File Name</td>
+                                                  <td>  <asp:Label ID="lblFileName"   runat="server" Text=""></asp:Label></td>
+                                              </tr>
+                                              <tr>
+                                                    <td>File Size</td>
+                                                  <td>  <asp:Label ID="lblFileSize"   runat="server" Text=""></asp:Label></td>
+                                              </tr>
+                                              <tr>
+                                                 
+                                                  <td>File Path</td>
+                                                  <td> <asp:Label ID="lblFilePath" runat="server"  ForeColor="Green"  Text=""></asp:Label></td>
+                                              </tr>
+                                          </table> 
+
+                                      </div> 
+                                      <asp:Label ID="Label2" runat="server" Text=""></asp:Label>
+                                      
+                                       
+
+                                  </div>
+                                  <div class="modal-footer">
+                                      <asp:Button ID="btnSaveFile" CssClass="btn btn-default btn-flat" runat="server" Width="150" Text="Save" />
+                                  </div>
+                                </div>
+
+                                  </div>
+                                </div>
+
+         <%-- // Upload Modal --%>
+
+                         <div id="myModal2" class="modal fade " role="dialog">
+                              <div class="modal-dialog  "> 
+                                <div class="modal-content">
+                                  <div class="modal-header"  runat="server" id="nothead">
+                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                    <h4 class="modal-title" style="color:white "><i class="fa fa-bell-o"></i> System Notification</h4>
+                                  </div>
+                                  <div class="modal-body"> 
+                                    <asp:Label ID="lblMessages" Font-Size="Large"  runat="server" Text="Label"></asp:Label>
+ 
+                                      </div>
+                                  <div class="modal-footer">
+                                     
+                                   </div>
+                                </div>
+
+                                  </div>
+                                </div>
+  
+    <link href="../plugins/Multi-Select/bootstrap-multiselect.css" rel="stylesheet" />
+    <script src="../plugins/Multi-Select/bootstrap-multiselect.js"></script>
+
+        <script type="text/javascript">
+        function openModal() {
+            $('#myModal').modal('show');
+        }
+        function openModal1() {
+            $('#myModal1').modal('show');
+        }
+
+        function msModal() {
+            $('#myModal2').modal('show');
+        }
+         
+        $(function () {
+            $('[id*=Officex]').multiselect({
+                includeSelectAllOption: true
+            });
+        });
+    </script>
+    
+    
+    <asp:HiddenField ID="hfGuid" runat="server" />
+    <asp:HiddenField ID="hfOffice" runat="server" />
+    <asp:HiddenField ID="hfName" runat="server" />
+    <asp:HiddenField ID="hfRole" runat="server" />
+
+
+
+
+
+</asp:Content>
+
